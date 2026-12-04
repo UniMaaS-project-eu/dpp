@@ -1,0 +1,434 @@
+openapi: 3.0.3
+info:
+  title: UniMaaS Digital Product Passport (DPP) API
+  version: 1.0.0
+  description: |
+    Integration API of the UniMaaS Digital Product Passport (DPP) component.
+
+    This specification documents the **NGSI-LD Product** operations exposed by the
+    DPP stack through Orion-LD under the public `/dpp/ngsi-ld/` namespace.
+
+    **In scope**
+    - Create, read, update and delete `Product` entities
+    - Query products by type
+
+    **Out of scope**
+    - DPP web UI (Flask HTML routes and Keycloak browser login)
+    - Full Orion-LD / NGSI-LD administration (for example subscriptions)
+    - Blockchain UniMaaS REST API (`/unimaas/*`, port 3002)
+
+    The runtime is FIWARE Orion-LD. The Product data model and the public DPP
+    integration path are defined by this component.
+
+    Authentication for this NGSI-LD surface is not documented here because it is
+    not implemented yet on the current deployment path.
+  contact:
+    name: UniMaaS Project
+    url: https://github.com/UniMaaS-project-eu/dpp
+externalDocs:
+  description: ETSI NGSI-LD API (protocol reference)
+  url: https://www.etsi.org/deliver/etsi_gs/CIM/001_099/009/01.07.01_60/gs_CIM009v010701p.pdf
+servers:
+  - url: https://unimaas.odins.es/dpp/ngsi-ld/v1
+    description: Production DPP NGSI-LD endpoint
+  - url: http://localhost:1026/ngsi-ld/v1
+    description: Local Orion-LD (default docker-compose external port may differ)
+tags:
+  - name: Products
+    description: NGSI-LD Product entity operations used for DPP integration
+paths:
+  /entities:
+    post:
+      tags:
+        - Products
+      summary: Create a Product entity
+      description: |
+        Creates a Digital Product Passport entity of type `Product` in Orion-LD.
+        Prefer `Content-Type: application/ld+json` and include `@context`.
+      operationId: createProduct
+      requestBody:
+        required: true
+        content:
+          application/ld+json:
+            schema:
+              $ref: "#/components/schemas/ProductEntity"
+            examples:
+              magnumOptimum:
+                summary: Magnum optimum example
+                value:
+                  "@context":
+                    - https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld
+                  id: urn:ngsi-ld:Product:1000001
+                  type: Product
+                  modelName:
+                    type: Property
+                    value: Magnum optimum
+                  description:
+                    type: Property
+                    value: Plastic returnable and foldable container
+                  usePurpose:
+                    type: Property
+                    value: Transport raw materials and finished goods between manufacturing plants
+                  manufacturerName:
+                    type: Property
+                    value: Schoeller Allibert GmbH
+                  manufacturerAddress:
+                    type: Property
+                    value: Sacktannen 30, 19057 Schwerin, Germany
+                  taricCode:
+                    type: Property
+                    value: "39231090"
+                  durabilityMinYears:
+                    type: Property
+                    value: 5
+                  durabilityMaxYears:
+                    type: Property
+                    value: 15
+                  repairability:
+                    type: Property
+                    value: repairable_with_spare_parts
+                  manufacturingCarbonFootprint:
+                    type: Property
+                    value: 176.58
+                    unitCode: KGM
+                  partNumber:
+                    type: Property
+                    value: "1000001"
+                  manufacturingDate:
+                    type: Property
+                    value: "2025-06-15"
+                  returnRatio:
+                    type: Property
+                    value: 3
+                  status:
+                    type: Property
+                    value: manufactured
+                  numberOfUses:
+                    type: Property
+                    value: 0
+                  condition:
+                    type: Property
+                    value: new
+                  currentLocation:
+                    type: Property
+                    value: Plant Valencia
+                  lifecycleCarbonFootprint:
+                    type: Property
+                    value: 176.58
+                    unitCode: KGM
+                  registeredBy:
+                    type: Property
+                    value: demo@test.com
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductEntity"
+      responses:
+        "201":
+          description: Product created. The `Location` header contains the entity URI.
+          headers:
+            Location:
+              description: URI of the created entity
+              schema:
+                type: string
+                example: /ngsi-ld/v1/entities/urn:ngsi-ld:Product:1000001
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NgsiLdError"
+        "409":
+          description: Entity already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NgsiLdError"
+    get:
+      tags:
+        - Products
+      summary: Query Product entities
+      description: |
+        Lists NGSI-LD entities. For DPP integration, query with `type=Product`.
+      operationId: queryProducts
+      parameters:
+        - name: type
+          in: query
+          required: true
+          description: Entity type to query. Use `Product` for DPP entities.
+          schema:
+            type: string
+            enum:
+              - Product
+            example: Product
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of entities to return.
+          schema:
+            type: integer
+            minimum: 1
+            example: 1000
+        - name: Accept
+          in: header
+          required: false
+          schema:
+            type: string
+            default: application/ld+json
+            enum:
+              - application/ld+json
+              - application/json
+      responses:
+        "200":
+          description: List of matching Product entities
+          content:
+            application/ld+json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductEntity"
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductEntity"
+        "400":
+          description: Invalid query
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NgsiLdError"
+
+  /entities/{entityId}:
+    get:
+      tags:
+        - Products
+      summary: Get a Product by entity id
+      operationId: getProduct
+      parameters:
+        - $ref: "#/components/parameters/EntityId"
+        - name: Accept
+          in: header
+          required: false
+          schema:
+            type: string
+            default: application/ld+json
+            enum:
+              - application/ld+json
+              - application/json
+      responses:
+        "200":
+          description: Product entity
+          content:
+            application/ld+json:
+              schema:
+                $ref: "#/components/schemas/ProductEntity"
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductEntity"
+        "404":
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NgsiLdError"
+    delete:
+      tags:
+        - Products
+      summary: Delete a Product entity
+      operationId: deleteProduct
+      parameters:
+        - $ref: "#/components/parameters/EntityId"
+      responses:
+        "204":
+          description: Product deleted
+        "404":
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NgsiLdError"
+
+  /entities/{entityId}/attrs:
+    patch:
+      tags:
+        - Products
+      summary: Update Product attributes
+      description: |
+        Partial update of Product attributes (typically lifecycle fields such as
+        `status`, `numberOfUses`, `condition`, `currentLocation`,
+        `lastMaintenanceDate` and `lifecycleCarbonFootprint`).
+        Prefer `Content-Type: application/json` for attribute patches.
+      operationId: updateProductAttributes
+      parameters:
+        - $ref: "#/components/parameters/EntityId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductAttributesPatch"
+            examples:
+              lifecycleUpdate:
+                summary: Lifecycle fields update
+                value:
+                  status:
+                    type: Property
+                    value: in_use
+                  numberOfUses:
+                    type: Property
+                    value: 5
+                  condition:
+                    type: Property
+                    value: good
+                  currentLocation:
+                    type: Property
+                    value: Plant Madrid
+                  lifecycleCarbonFootprint:
+                    type: Property
+                    value: 185.2
+                    unitCode: KGM
+      responses:
+        "204":
+          description: Attributes updated
+        "207":
+          description: Multi-status (partial success)
+        "400":
+          description: Invalid patch payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NgsiLdError"
+        "404":
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NgsiLdError"
+
+components:
+  parameters:
+    EntityId:
+      name: entityId
+      in: path
+      required: true
+      description: |
+        NGSI-LD entity id. For DPP products the usual pattern is
+        `urn:ngsi-ld:Product:{partNumber}`.
+      schema:
+        type: string
+        example: urn:ngsi-ld:Product:1000001
+
+  schemas:
+    NgsiLdProperty:
+      type: object
+      required:
+        - type
+        - value
+      properties:
+        type:
+          type: string
+          enum:
+            - Property
+        value: {}
+        unitCode:
+          type: string
+          description: Optional unit code (for example `KGM` for kg CO₂).
+          example: KGM
+
+    ProductEntity:
+      type: object
+      required:
+        - id
+        - type
+      description: |
+        NGSI-LD entity of type `Product`. Attribute sets vary by product model
+        (fixed manufacturer metadata, dynamic instance fields and lifecycle fields).
+      properties:
+        "@context":
+          description: JSON-LD context. Required when using `application/ld+json`.
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+          example:
+            - https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld
+        id:
+          type: string
+          example: urn:ngsi-ld:Product:1000001
+        type:
+          type: string
+          enum:
+            - Product
+        modelName:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        description:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        usePurpose:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        manufacturerName:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        manufacturerAddress:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        taricCode:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        durabilityMinYears:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        durabilityMaxYears:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        repairability:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        manufacturingCarbonFootprint:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        partNumber:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        manufacturingDate:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        returnRatio:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        status:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        numberOfUses:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        condition:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        currentLocation:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        lastMaintenanceDate:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        lifecycleCarbonFootprint:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        registeredBy:
+          $ref: "#/components/schemas/NgsiLdProperty"
+      additionalProperties: true
+
+    ProductAttributesPatch:
+      type: object
+      description: |
+        Map of attribute names to NGSI-LD Property objects for a PATCH update.
+      additionalProperties:
+        $ref: "#/components/schemas/NgsiLdProperty"
+      example:
+        status:
+          type: Property
+          value: in_use
+        condition:
+          type: Property
+          value: good
+        currentLocation:
+          type: Property
+          value: Plant Madrid
+
+    NgsiLdError:
+      type: object
+      description: Typical Orion-LD / NGSI-LD error payload
+      properties:
+        type:
+          type: string
+          example: https://uri.etsi.org/ngsi-ld/errors/BadRequestData
+        title:
+          type: string
+          example: Bad Request Data
+        detail:
+          type: string
+          example: Invalid payload

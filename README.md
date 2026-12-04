@@ -24,6 +24,27 @@ The query flow allows authorized users to retrieve DPP data for a given product.
 
 ![queryFlow](./img/productQueryFlow.png)  
 
+## API documentation (OpenAPI / Swagger)
+
+The DPP integration API (NGSI-LD `Product` operations exposed under `/dpp/ngsi-ld/`) is documented with OpenAPI 3 and Swagger UI.
+
+| Resource | URL |
+| -------- | --- |
+| Swagger UI | https://unimaas-project-eu.github.io/dpp/ |
+| OpenAPI specification | https://unimaas-project-eu.github.io/dpp/openapi.yaml |
+| Spec in repository | [`docs/openapi.yaml`](./docs/openapi.yaml) |
+
+After pushing `docs/` to `main`, enable GitHub Pages if it is not already active:
+
+1. Repository **Settings** → **Pages**
+2. Source: **Deploy from a branch**
+3. Branch: **main** / folder **/docs**
+4. Save
+
+Local preview of the OpenAPI file is also possible by opening `docs/index.html` through a static file server from the `docs/` directory (Swagger UI loads `./openapi.yaml`).
+
+> **Note:** This OpenAPI documents the NGSI-LD Product integration surface of the DPP stack. It does not document the Flask HTML UI, Keycloak login flows, Orion subscription administration, or the external blockchain REST API.
+
 ## Deployment
 
 ### Requirements
@@ -39,7 +60,7 @@ The query flow allows authorized users to retrieve DPP data for a given product.
 
 1. Clone the repository:
    ```bash
-   git clone https://gitlab.odins.es/101177842-unimaas/dpp
+   git clone https://github.com/UniMaaS-project-eu/dpp.git
    cd dpp
    ```
 
