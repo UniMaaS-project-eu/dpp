@@ -5,10 +5,14 @@
 
         <div class="d-flex justify-content-between align-items-start flex-wrap mb-3">
             <div>
-                <h4 class="mb-1">{{ product.modelName }} · #{{ product.partNumber }}</h4>
+                <h4 class="mb-1">{{ product.modelName }} · #{{ instanceId }}</h4>
                 <p class="text-muted mb-0">{{ product.description }}</p>
             </div>
+            {% if showStatus and product.status %}
             <span class="badge badge-pill badge-info" style="font-size: 0.95rem;">{{ product.status }}</span>
+            {% elif product.operationalStatus %}
+            <span class="badge badge-pill badge-info" style="font-size: 0.95rem;">{{ product.operationalStatus }}</span>
+            {% endif %}
         </div>
 
         <!-- Fixed Model Properties -->
@@ -33,20 +37,26 @@
         <!-- Instance Details -->
         <h5 class="mt-4 mb-3 section-title"><i class="fas fa-barcode"></i> Instance Details</h5>
         <div class="fixed-fields-container mb-4">
+            {% for fieldMeta in dynamicFieldMetadata %}
+            {% if product[fieldMeta.key] is not none and product[fieldMeta.key] != "" %}
             <div class="row mb-2">
-                <div class="col-md-4"><strong class="fixed-field-label">Part Number</strong></div>
-                <div class="col-md-8"><span class="fixed-field-value">{{ product.partNumber }}</span></div>
-            </div>
-            <div class="row mb-2">
-                <div class="col-md-4"><strong class="fixed-field-label">Manufacturing Date</strong></div>
-                <div class="col-md-8"><span class="fixed-field-value">{{ product.manufacturingDate }}</span></div>
-            </div>
-            {% if product.returnRatio is not none and product.returnRatio != "" %}
-            <div class="row mb-2">
-                <div class="col-md-4"><strong class="fixed-field-label">Return Ratio</strong></div>
-                <div class="col-md-8"><span class="fixed-field-value">{{ product.returnRatio }}</span></div>
+                <div class="col-md-4"><strong class="fixed-field-label">{{ fieldMeta.label }}</strong></div>
+                <div class="col-md-8">
+                    <span class="fixed-field-value">
+                        {% if fieldMeta.inputType == "boolean" %}
+                            {% if product[fieldMeta.key] in [True, "true", "True", 1, "1"] %}
+                                Yes
+                            {% else %}
+                                No
+                            {% endif %}
+                        {% else %}
+                            {{ product[fieldMeta.key] }}{% if fieldMeta.unit %} {{ fieldMeta.unit }}{% endif %}
+                        {% endif %}
+                    </span>
+                </div>
             </div>
             {% endif %}
+            {% endfor %}
             <div class="row mb-2">
                 <div class="col-md-4"><strong class="fixed-field-label">Registered By</strong></div>
                 <div class="col-md-8"><span class="fixed-field-value">{{ product.registeredBy if product.registeredBy else "N/A" }}</span></div>
@@ -86,25 +96,31 @@
         <!-- Lifecycle Fields -->
         <h5 class="mt-4 mb-3 section-title"><i class="fas fa-recycle"></i> Lifecycle</h5>
         <div class="fixed-fields-container mb-4">
+            {% if showStatus and product.status %}
             <div class="row mb-2">
                 <div class="col-md-4"><strong class="fixed-field-label">Status</strong></div>
                 <div class="col-md-8"><span class="badge badge-success">{{ product.status }}</span></div>
             </div>
+            {% endif %}
+            {% if showCondition and product.condition %}
             <div class="row mb-2">
                 <div class="col-md-4"><strong class="fixed-field-label">Condition</strong></div>
                 <div class="col-md-8"><span class="badge badge-info">{{ product.condition }}</span></div>
             </div>
-            {% if product.numberOfUses is not none and product.numberOfUses != "" %}
+            {% endif %}
+            {% if showNumberOfUses and product.numberOfUses is not none and product.numberOfUses != "" %}
             <div class="row mb-2">
                 <div class="col-md-4"><strong class="fixed-field-label">Number of Uses</strong></div>
                 <div class="col-md-8"><span class="fixed-field-value">{{ product.numberOfUses }}</span></div>
             </div>
             {% endif %}
+            {% if showCurrentLocation %}
             <div class="row mb-2">
                 <div class="col-md-4"><strong class="fixed-field-label">Current Location</strong></div>
-                <div class="col-md-8"><span class="fixed-field-value">{{ product.currentLocation }}</span></div>
+                <div class="col-md-8"><span class="fixed-field-value">{{ product.currentLocation if product.currentLocation else "N/A" }}</span></div>
             </div>
-            {% if product.lastMaintenanceDate is not none and product.lastMaintenanceDate != "" %}
+            {% endif %}
+            {% if showLastMaintenanceDate and product.lastMaintenanceDate is not none and product.lastMaintenanceDate != "" %}
             <div class="row mb-2">
                 <div class="col-md-4"><strong class="fixed-field-label">Last Maintenance Date</strong></div>
                 <div class="col-md-8"><span class="fixed-field-value">{{ product.lastMaintenanceDate }}</span></div>
@@ -119,7 +135,7 @@
             {% for fieldMeta in additionalLifecycleFields %}
             <div class="row mb-2">
                 <div class="col-md-4"><strong class="fixed-field-label">{{ fieldMeta.label }}</strong></div>
-                <div class="col-md-8"><span class="fixed-field-value">{{ product[fieldMeta.key] if product[fieldMeta.key] else "N/A" }}</span></div>
+                <div class="col-md-8"><span class="fixed-field-value">{{ product[fieldMeta.key] if product[fieldMeta.key] not in [None, ""] else "N/A" }}</span></div>
             </div>
             {% endfor %}
         </div>
@@ -130,7 +146,7 @@
                 <i class="fas fa-arrow-left"></i> Back to search
             </a>
             {% if canEdit %}
-            <a href="{{ url_for('product.editProduct', partNumber=product.partNumber) }}" class="btn btn-unimaas">
+            <a href="{{ url_for('product.editProduct', partNumber=instanceId) }}" class="btn btn-unimaas">
                 <i class="fas fa-edit"></i> Edit Product
             </a>
             {% endif %}

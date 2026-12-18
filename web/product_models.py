@@ -14,10 +14,17 @@ PRODUCT_MODELS = {
         "repairability": "repairable_with_spare_parts",
         "manufacturingCarbonFootprint": 176.58,
         "hasReturnRatio": True,
+        "dynamicFields": ["partNumber", "manufacturingDate", "returnRatio", "currentLocation"],
+        "lifecycleDefaults": {
+            "status": "manufactured",
+            "numberOfUses": 0,
+            "condition": "new",
+            "lastMaintenanceDate": None,
+        },
     },
     "europallet": {
         "modelName": "Europallet",
-        "description": "Wooden pallet with 1.2x1.08 meters",
+        "description": "Wooden pallet with 1.2x1.08 metres",
         "usePurpose": "Transport raw materials and finished goods between manufacturing plants",
         "manufacturerName": "DS Smith Poland",
         "manufacturerAddress": "ul. Malików 150, 25-639 Kielce, Poland",
@@ -26,7 +33,14 @@ PRODUCT_MODELS = {
         "durabilityMaxYears": "indefinitely",
         "repairability": "repairable",
         "manufacturingCarbonFootprint": 7.75,
-        "hasReturnRatio": True,
+        "hasReturnRatio": False,
+        "dynamicFields": ["partNumber", "manufacturingDate", "currentLocation"],
+        "lifecycleDefaults": {
+            "status": "manufactured",
+            "numberOfUses": 0,
+            "condition": "new",
+            "lastMaintenanceDate": None,
+        },
     },
     "b_container": {
         "modelName": "B-container",
@@ -40,66 +54,83 @@ PRODUCT_MODELS = {
         "repairability": "repairable_with_spare_parts",
         "manufacturingCarbonFootprint": 427.9,
         "hasReturnRatio": True,
-    },
-    "catone_manual_warehouse_operations": {
-        "modelName": "Manual Warehouse Operations",
-        "description": "Inbound, storage, picking, shipping",
-        "usePurpose": "Optimize warehouse manual activities",
-        "manufacturerName": "Catone Logistica Srl",
-        "manufacturerAddress": "Caserta (ITALIA)",
-        "taricCode": "H52.10",
-        "durabilityMinYears": 10,
-        "durabilityMaxYears": 10,
-        "repairability": "Service Reliability Index - 8/10",
-        "dynamicFields": ["partNumber", "manufacturingDate"],
-        "serviceFields": ["inboundLeadTime", "inventoryAccuracy", "pickingProductivity"],
+        "dynamicFields": ["partNumber", "manufacturingDate", "returnRatio", "currentLocation"],
         "lifecycleDefaults": {
-            "status": "in-use",
+            "status": "manufactured",
             "numberOfUses": 0,
-            "condition": "good",
-            "currentLocation": "WH01",
+            "condition": "new",
             "lastMaintenanceDate": None,
         },
     },
-    "catone_asrs_automated_storage_system": {
-        "modelName": "ASRS Automated Storage System",
-        "description": "High-density automated storage with shuttles",
-        "usePurpose": "Increase efficiency and traceability",
+    "catone_truck": {
+        "modelName": "Truck",
+        "description": "Logistics truck for pallet transport and delivery operations",
+        "usePurpose": "Transport goods between warehouses, docks and destinations",
         "manufacturerName": "Catone Logistica Srl",
-        "manufacturerAddress": "Caserta (ITALIA)",
-        "taricCode": "H52.10",
-        "durabilityMinYears": 15,
-        "durabilityMaxYears": 15,
-        "repairability": "Automation Reliability Index - 9/10",
-        "dynamicFields": ["partNumber", "manufacturingDate"],
-        "serviceFields": ["craneCyclePerformance", "asrsUtilization", "mtbf"],
+        "idField": "plateNumber",
+        "dynamicFields": [
+            "plateNumber",
+            "driverId",
+            "orderId",
+            "destination",
+            "operationalStatus",
+            "maximumPalletCapacity",
+            "refrigeratedVehicle",
+        ],
+        "serviceFields": [],
+        "lifecycleExcludedFields": [
+            "numberOfUses",
+            "condition",
+            "lastMaintenanceDate",
+            "lifecycleCarbonFootprint",
+            "status",
+        ],
         "lifecycleDefaults": {
-            "status": "in-use",
-            "numberOfUses": 0,
-            "condition": "good",
-            "currentLocation": "ASRS01",
-            "lastMaintenanceDate": "2026-01-15",
+            "gpsLocation": "",
+            "averageSpeed": 0,
+            "remainingDistance": 0,
+            "currentLoad": 0,
         },
+        "requiredFixedFields": [
+            "modelName",
+            "description",
+            "usePurpose",
+            "manufacturerName",
+        ],
     },
-    "catone_transportation_yard_management": {
-        "modelName": "Transportation & Yard Management",
-        "description": "Truck access and yard optimization",
-        "usePurpose": "Reduce waiting times and coordinate logistics",
+    "catone_frozen_goods": {
+        "modelName": "Frozen Goods",
+        "description": "Perishable goods batch managed in cold-chain logistics",
+        "usePurpose": "Track storage and delivery of refrigerated or frozen products",
         "manufacturerName": "Catone Logistica Srl",
-        "manufacturerAddress": "Caserta (ITALIA)",
-        "taricCode": "H49-H52",
-        "durabilityMinYears": 10,
-        "durabilityMaxYears": 10,
-        "repairability": "Transport Operations Index - 8/10",
-        "dynamicFields": ["partNumber", "manufacturingDate"],
-        "serviceFields": ["truckDwellTime", "slotPunctuality", "yardCongestionIndex"],
+        "idField": "batchNumber",
+        "dynamicFields": [
+            "batchNumber",
+            "expirationDate",
+            "productType",
+            "provider",
+            "storageCategory",
+            "storageRequirements",
+        ],
+        "serviceFields": [],
+        "lifecycleExcludedFields": [
+            "numberOfUses",
+            "condition",
+            "lastMaintenanceDate",
+            "lifecycleCarbonFootprint",
+        ],
         "lifecycleDefaults": {
-            "status": "in-use",
-            "numberOfUses": 0,
-            "condition": "good",
-            "currentLocation": "YARD01",
-            "lastMaintenanceDate": None,
+            "status": "stored",
+            "currentLocation": "",
+            "warehouseDock": "",
+            "storageCell": "",
         },
+        "requiredFixedFields": [
+            "modelName",
+            "description",
+            "usePurpose",
+            "manufacturerName",
+        ],
     },
     "aegean_commercial_passenger_aircraft_single_aisle": {
         "modelName": "Commercial Passenger Aircraft - single aisle",
@@ -143,6 +174,7 @@ PRODUCT_MODELS = {
             "facilityIds",
             "facilityType",
         ],
+        "lifecycleExcludedFields": ["lifecycleCarbonFootprint"],
         "lifecycleDefaults": {
             "status": "in-use",
             "numberOfUses": 0,
@@ -150,6 +182,7 @@ PRODUCT_MODELS = {
             "currentLocation": "ATH Airport",
             "lastMaintenanceDate": None,
         },
+        # Maintenance clocks (flight hours / cycles) intentionally deferred — future sprint
     },
     "anv_precast_technical_stairs": {
         "modelName": "Precast Technical Stairs",
@@ -178,6 +211,8 @@ PRODUCT_MODELS = {
             "status": "manufactured",
             "condition": "new",
             "currentLocation": "construction_site",
+            # Initialized from manufacturingCarbonFootprint at registration
+            "lifecycleCarbonFootprint": None,
         },
     },
     "anv_foundation_footing": {
@@ -257,17 +292,25 @@ PRODUCT_MODELS = {
 # Dynamic fields used in registration.
 DEFAULT_DYNAMIC_FIELDS = ["partNumber", "manufacturingDate", "currentLocation"]
 
-# Service-specific field metadata.
+# Service-specific / instance field metadata (also used for CATONE dynamic fields in UI).
 SERVICE_FIELD_LABELS = {
-    "inboundLeadTime": "Inbound Lead Time",
-    "inventoryAccuracy": "Inventory Accuracy",
-    "pickingProductivity": "Picking Productivity",
-    "craneCyclePerformance": "Crane Cycle Performance",
-    "asrsUtilization": "ASRS Utilization",
-    "mtbf": "MTBF",
-    "truckDwellTime": "Truck Dwell Time",
-    "slotPunctuality": "Slot Punctuality",
-    "yardCongestionIndex": "Yard Congestion Index",
+    "partNumber": "Part Number",
+    "manufacturingDate": "Manufacturing Date",
+    "returnRatio": "Return Ratio",
+    "currentLocation": "Current Location",
+    "plateNumber": "Plate Number",
+    "maximumPalletCapacity": "Maximum Pallet Capacity",
+    "refrigeratedVehicle": "Refrigerated Vehicle",
+    "driverId": "Driver ID",
+    "orderId": "Order ID",
+    "destination": "Destination",
+    "operationalStatus": "Operational Status",
+    "productType": "Product Type",
+    "provider": "Provider",
+    "storageCategory": "Storage Category",
+    "storageRequirements": "Storage Requirements",
+    "batchNumber": "Batch Number",
+    "expirationDate": "Expiration Date",
     "maintenanceProgramReference": "Maintenance Program Reference",
     "averageCheckInterval": "Average Check Interval",
     "documentIssueDate": "Document Issue Date",
@@ -280,30 +323,33 @@ SERVICE_FIELD_LABELS = {
 }
 
 SERVICE_FIELD_UNITS = {
-    "inboundLeadTime": "minutes",
-    "inventoryAccuracy": "%",
-    "pickingProductivity": "lines/hour",
-    "craneCyclePerformance": "cycles/h",
-    "asrsUtilization": "%",
-    "mtbf": "hours",
-    "truckDwellTime": "minutes",
-    "slotPunctuality": "%",
-    "yardCongestionIndex": "%",
+    "maximumPalletCapacity": "pallets",
+    "averageSpeed": "km/h",
+    "remainingDistance": "km",
+    "currentLoad": "pallets",
     "averageCheckInterval": "flight hours / cycles / days",
     "totalCost": "EUR",
     "manufacturingCarbonFootprint": "kgCO2",
 }
 
 SERVICE_FIELD_DESCRIPTIONS = {
-    "inboundLeadTime": "Time from arrival to storage",
-    "inventoryAccuracy": "Stock accuracy",
-    "pickingProductivity": "Picking efficiency",
-    "craneCyclePerformance": "Cycles per hour",
-    "asrsUtilization": "Occupancy rate",
-    "mtbf": "Mean time between failures",
-    "truckDwellTime": "Truck time onsite",
-    "slotPunctuality": "On-time slots",
-    "yardCongestionIndex": "Yard occupancy ratio",
+    "partNumber": "Unique identifier (letters, numbers, hyphen or underscore)",
+    "manufacturingDate": "ISO 8601 format (YYYY-MM-DD)",
+    "returnRatio": "Number of foldable containers that fit inside another (1–10)",
+    "currentLocation": "Current facility or warehouse location",
+    "plateNumber": "Vehicle plate / license number (unique identifier)",
+    "maximumPalletCapacity": "Maximum number of pallets the truck can carry",
+    "refrigeratedVehicle": "Whether the truck has refrigeration",
+    "driverId": "Internal driver identifier",
+    "orderId": "Internal order identifier",
+    "destination": "Destination facility or location",
+    "operationalStatus": "Current truck operational status",
+    "productType": "Type of goods (e.g. frozen food, milk)",
+    "provider": "Provider / company identifier",
+    "storageCategory": "Storage category: frozen, fresh or ambient",
+    "storageRequirements": "Temperature range or storage conditions",
+    "batchNumber": "Batch / lot identifier (unique)",
+    "expirationDate": "Expiration date (YYYY-MM-DD)",
     "maintenanceProgramReference": "Maintenance program identifier",
     "averageCheckInterval": "Planned maintenance interval",
     "documentIssueDate": "Issue date of compliance and safety documentation",
@@ -316,15 +362,23 @@ SERVICE_FIELD_DESCRIPTIONS = {
 }
 
 SERVICE_FIELD_TYPES = {
-    "inboundLeadTime": "number",
-    "inventoryAccuracy": "number",
-    "pickingProductivity": "number",
-    "craneCyclePerformance": "number",
-    "asrsUtilization": "number",
-    "mtbf": "number",
-    "truckDwellTime": "number",
-    "slotPunctuality": "number",
-    "yardCongestionIndex": "number",
+    "partNumber": "text",
+    "manufacturingDate": "date",
+    "returnRatio": "number",
+    "currentLocation": "text",
+    "plateNumber": "text",
+    "maximumPalletCapacity": "number",
+    "refrigeratedVehicle": "boolean",
+    "driverId": "text",
+    "orderId": "text",
+    "destination": "text",
+    "operationalStatus": "select",
+    "productType": "text",
+    "provider": "text",
+    "storageCategory": "select",
+    "storageRequirements": "text",
+    "batchNumber": "text",
+    "expirationDate": "date",
     "maintenanceProgramReference": "text",
     "averageCheckInterval": "number",
     "documentIssueDate": "date",
@@ -334,6 +388,21 @@ SERVICE_FIELD_TYPES = {
     "totalCost": "number",
     "technicalDocumentationReference": "text",
     "manufacturingCarbonFootprint": "number",
+}
+
+SERVICE_FIELD_CHOICES = {
+    "operationalStatus": [
+        ("available", "Available"),
+        ("assigned", "Assigned"),
+        ("in-transit", "In Transit"),
+        ("loading", "Loading"),
+        ("unloading", "Unloading"),
+    ],
+    "storageCategory": [
+        ("frozen", "Frozen"),
+        ("fresh", "Fresh"),
+        ("ambient", "Ambient"),
+    ],
 }
 
 SERVICE_FIELD_UNIT_CODES = {
@@ -381,6 +450,13 @@ LIFECYCLE_FIELD_LABELS = {
     "installationDate": "Installation Date",
     "endOfLifeStatus": "End-of-life Status",
     "confidentialityLevel": "Confidentiality Level",
+    "gpsLocation": "GPS Location",
+    "averageSpeed": "Average Speed",
+    "remainingDistance": "Remaining Distance",
+    "currentLoad": "Current Load",
+    "warehouseDock": "Warehouse Dock",
+    "storageCell": "Storage Cell",
+    "operationalStatus": "Operational Status",
 }
 
 
@@ -392,6 +468,12 @@ def getProductModel(modelKey):
 def getModelChoices():
     """Return a list of (key, label) tuples for the model selector."""
     return [(key, model["modelName"]) for key, model in PRODUCT_MODELS.items()]
+
+
+def getModelIdField(modelKey):
+    """Return the instance identifier field name for a model key."""
+    model = getProductModel(modelKey) or {}
+    return model.get("idField", "partNumber")
 
 
 def getModelDynamicFields(modelKey):

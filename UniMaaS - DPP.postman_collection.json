@@ -1,257 +1,680 @@
 {
-"info": {
-"_postman_id": "baebb8af-f53f-40d2-a0d2-f1355892f534",
-"name": "UniMaaS - DPP",
-"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-"_exporter_id": "37438831"
-},
-"item": [
-{
-"name": "Orion-LD",
-"item": [
-{
-"name": "1 - Subscription management",
-"item": [
-{
-"name": "GetSubscriptions",
-"request": {
-"method": "GET",
-"header": [],
-"url": {
-"raw": "localhost:1026/ngsi-ld/v1/subscriptions",
-"host": ["localhost"],
-"port": "1026",
-"path": ["ngsi-ld","v1","subscriptions"]
-}
-},
-"response": []
-},
-{
-"name": "CreateSubscription (Create product in blockchain)",
-"request": {
-"method": "POST",
-"header": [{"key": "Content-Type","value": "application/ld+json"}],
-"body": {
-"mode": "raw",
-"raw": "{\r\n    \"id\": \"urn:ngsi-ld:Subscription:Product-Blockchain\",\r\n    \"type\": \"Subscription\",\r\n    \"description\": \"Notification to register product on Blockchain when opType==1\",\r\n    \"entities\": [{\"type\": \"Product\"}],\r\n    \"q\": \"opType==1\",\r\n    \"status\": \"active\",\r\n    \"isActive\": true,\r\n    \"notification\": {\r\n        \"format\": \"normalized\",\r\n        \"endpoint\": {\r\n            \"uri\": \"http://api:3002/unimaas/create\",\r\n            \"accept\": \"application/json\"\r\n        },\r\n        \"status\": \"ok\"\r\n    },\r\n    \"expiresAt\": \"2040-01-01T14:00:00.000Z\",\r\n    \"throttling\": 5,\r\n    \"@context\": \"https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context-v1.8.jsonld\"\r\n}",
-"options": {"raw": {"language": "json"}}
-},
-"url": {
-"raw": "localhost:1026/ngsi-ld/v1/subscriptions/",
-"host": ["localhost"],
-"port": "1026",
-"path": ["ngsi-ld","v1","subscriptions",""]
-}
-},
-"response": []
-},
-{
-"name": "CreateSubscription (Update product in blockchain)",
-"request": {
-"method": "POST",
-"header": [{"key": "Content-Type","value": "application/ld+json"}],
-"body": {
-"mode": "raw",
-"raw": "{\r\n    \"id\": \"urn:ngsi-ld:Subscription:Product-Update\",\r\n    \"type\": \"Subscription\",\r\n    \"description\": \"Notification to update product on Blockchain when opType==2\",\r\n    \"entities\": [{\"type\": \"Product\"}],\r\n    \"watchedAttributes\": [\"status\",\"numberOfUses\",\"condition\",\"currentLocation\",\"lastMaintenanceDate\",\"lifecycleCarbonFootprint\"],\r\n    \"q\": \"opType==2\",\r\n    \"status\": \"active\",\r\n    \"isActive\": true,\r\n    \"notification\": {\r\n        \"format\": \"normalized\",\r\n        \"endpoint\": {\r\n            \"uri\": \"http://api:3002/unimaas/update\",\r\n            \"accept\": \"application/json\"\r\n        },\r\n        \"status\": \"ok\"\r\n    },\r\n    \"expiresAt\": \"2040-01-01T14:00:00.000Z\",\r\n    \"throttling\": 5,\r\n    \"@context\": \"https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context-v1.8.jsonld\"\r\n}",
-"options": {"raw": {"language": "json"}}
-},
-"url": {
-"raw": "http://localhost:1026/ngsi-ld/v1/subscriptions/",
-"protocol": "http",
-"host": ["localhost"],
-"port": "1026",
-"path": ["ngsi-ld","v1","subscriptions",""]
-}
-},
-"response": []
-},
-{
-"name": "DeleteSubscription (Create product in blockchain)",
-"request": {
-"method": "DELETE",
-"header": [{"key": "Accept","value": "application/json"}],
-"url": {
-"raw": "http://localhost:1026/ngsi-ld/v1/subscriptions/urn:ngsi-ld:Subscription:Product-Blockchain",
-"protocol": "http",
-"host": ["localhost"],
-"port": "1026",
-"path": ["ngsi-ld","v1","subscriptions","urn:ngsi-ld:Subscription:Product-Blockchain"]
-}
-},
-"response": []
-},
-{
-"name": "DeleteSubscription (Update product in blockchain)",
-"request": {
-"method": "DELETE",
-"header": [{"key": "Accept","value": "application/json"}],
-"url": {
-"raw": "http://localhost:1026/ngsi-ld/v1/subscriptions/urn:ngsi-ld:Subscription:Product-Update",
-"protocol": "http",
-"host": ["localhost"],
-"port": "1026",
-"path": ["ngsi-ld","v1","subscriptions","urn:ngsi-ld:Subscription:Product-Update"]
-}
-},
-"response": []
-},
-{
-"name": "DeleteSubscription (Legacy Asset-Blockchain)",
-"request": {
-"method": "DELETE",
-"header": [{"key": "Accept","value": "application/json"}],
-"url": {
-"raw": "http://localhost:1026/ngsi-ld/v1/subscriptions/urn:ngsi-ld:Subscription:Asset-Blockchain",
-"protocol": "http",
-"host": ["localhost"],
-"port": "1026",
-"path": ["ngsi-ld","v1","subscriptions","urn:ngsi-ld:Subscription:Asset-Blockchain"]
-}
-},
-"response": []
-},
-{
-"name": "DeleteSubscription (Legacy Asset-Update)",
-"request": {
-"method": "DELETE",
-"header": [{"key": "Accept","value": "application/json"}],
-"url": {
-"raw": "http://localhost:1026/ngsi-ld/v1/subscriptions/urn:ngsi-ld:Subscription:Asset-Update",
-"protocol": "http",
-"host": ["localhost"],
-"port": "1026",
-"path": ["ngsi-ld","v1","subscriptions","urn:ngsi-ld:Subscription:Asset-Update"]
-}
-},
-"response": []
-}
-]
-},
-{
-"name": "2 - Entity management (Product)",
-"item": [
-{
-"name": "CreateProduct (Magnum optimum)",
-"request": {
-"method": "POST",
-"header": [{"key": "Content-Type","value": "application/ld+json"}],
-"body": {
-"mode": "raw",
-"raw": "{\r\n    \"@context\": [\"https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld\"],\r\n    \"id\": \"urn:ngsi-ld:Product:1000001\",\r\n    \"type\": \"Product\",\r\n    \"modelName\": { \"type\": \"Property\", \"value\": \"Magnum optimum\" },\r\n    \"description\": { \"type\": \"Property\", \"value\": \"Plastic returnable and foldable container\" },\r\n    \"usePurpose\": { \"type\": \"Property\", \"value\": \"Transport raw materials and finished goods between manufacturing plants\" },\r\n    \"manufacturerName\": { \"type\": \"Property\", \"value\": \"Schoeller Allibert GmbH\" },\r\n    \"manufacturerAddress\": { \"type\": \"Property\", \"value\": \"Sacktannen 30, 19057 Schwerin, Germany\" },\r\n    \"taricCode\": { \"type\": \"Property\", \"value\": \"39231090\" },\r\n    \"durabilityMinYears\": { \"type\": \"Property\", \"value\": 5 },\r\n    \"durabilityMaxYears\": { \"type\": \"Property\", \"value\": 15 },\r\n    \"repairability\": { \"type\": \"Property\", \"value\": \"repairable_with_spare_parts\" },\r\n    \"manufacturingCarbonFootprint\": { \"type\": \"Property\", \"value\": 176.58, \"unitCode\": \"KGM\" },\r\n    \"partNumber\": { \"type\": \"Property\", \"value\": 1000001 },\r\n    \"manufacturingDate\": { \"type\": \"Property\", \"value\": \"2025-06-15\" },\r\n    \"returnRatio\": { \"type\": \"Property\", \"value\": 3 },\r\n    \"status\": { \"type\": \"Property\", \"value\": \"manufactured\" },\r\n    \"numberOfUses\": { \"type\": \"Property\", \"value\": 0 },\r\n    \"condition\": { \"type\": \"Property\", \"value\": \"new\" },\r\n    \"currentLocation\": { \"type\": \"Property\", \"value\": \"Plant Valencia\" },\r\n    \"lifecycleCarbonFootprint\": { \"type\": \"Property\", \"value\": 176.58, \"unitCode\": \"KGM\" },\r\n    \"registeredBy\": { \"type\": \"Property\", \"value\": \"demo@test.com\" }\r\n}",
-"options": {"raw": {"language": "json"}}
-},
-"url": {
-"raw": "localhost:1026/ngsi-ld/v1/entities",
-"host": ["localhost"],
-"port": "1026",
-"path": ["ngsi-ld","v1","entities"]
-}
-},
-"response": []
-},
-{
-"name": "CreateProduct (Europallet)",
-"request": {
-"method": "POST",
-"header": [{"key": "Content-Type","value": "application/ld+json"}],
-"body": {
-"mode": "raw",
-"raw": "{\r\n    \"@context\": [\"https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld\"],\r\n    \"id\": \"urn:ngsi-ld:Product:2000001\",\r\n    \"type\": \"Product\",\r\n    \"modelName\": { \"type\": \"Property\", \"value\": \"Europallet\" },\r\n    \"description\": { \"type\": \"Property\", \"value\": \"Wooden pallet with 1.2x1.08 meters\" },\r\n    \"usePurpose\": { \"type\": \"Property\", \"value\": \"Transport raw materials and finished goods between manufacturing plants\" },\r\n    \"manufacturerName\": { \"type\": \"Property\", \"value\": \"DS Smith Poland\" },\r\n    \"manufacturerAddress\": { \"type\": \"Property\", \"value\": \"ul. Malików 150, 25-639 Kielce, Poland\" },\r\n    \"taricCode\": { \"type\": \"Property\", \"value\": \"4415202000\" },\r\n    \"durabilityMinYears\": { \"type\": \"Property\", \"value\": \"indefinitely\" },\r\n    \"durabilityMaxYears\": { \"type\": \"Property\", \"value\": \"indefinitely\" },\r\n    \"repairability\": { \"type\": \"Property\", \"value\": \"repairable\" },\r\n    \"manufacturingCarbonFootprint\": { \"type\": \"Property\", \"value\": 7.75, \"unitCode\": \"KGM\" },\r\n    \"partNumber\": { \"type\": \"Property\", \"value\": 2000001 },\r\n    \"manufacturingDate\": { \"type\": \"Property\", \"value\": \"2025-03-10\" },\r\n    \"status\": { \"type\": \"Property\", \"value\": \"manufactured\" },\r\n    \"numberOfUses\": { \"type\": \"Property\", \"value\": 0 },\r\n    \"condition\": { \"type\": \"Property\", \"value\": \"new\" },\r\n    \"currentLocation\": { \"type\": \"Property\", \"value\": \"Warehouse Kielce\" },\r\n    \"lifecycleCarbonFootprint\": { \"type\": \"Property\", \"value\": 7.75, \"unitCode\": \"KGM\" },\r\n    \"registeredBy\": { \"type\": \"Property\", \"value\": \"demo@test.com\" }\r\n}",
-"options": {"raw": {"language": "json"}}
-},
-"url": {
-"raw": "localhost:1026/ngsi-ld/v1/entities",
-"host": ["localhost"],
-"port": "1026",
-"path": ["ngsi-ld","v1","entities"]
-}
-},
-"response": []
-},
-{
-"name": "CreateProduct (B-container)",
-"request": {
-"method": "POST",
-"header": [{"key": "Content-Type","value": "application/ld+json"}],
-"body": {
-"mode": "raw",
-"raw": "{\r\n    \"@context\": [\"https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld\"],\r\n    \"id\": \"urn:ngsi-ld:Product:3000001\",\r\n    \"type\": \"Product\",\r\n    \"modelName\": { \"type\": \"Property\", \"value\": \"B-container\" },\r\n    \"description\": { \"type\": \"Property\", \"value\": \"Metal returnable and foldable container\" },\r\n    \"usePurpose\": { \"type\": \"Property\", \"value\": \"Transport raw materials and finished goods between manufacturing plants\" },\r\n    \"manufacturerName\": { \"type\": \"Property\", \"value\": \"STRUMET sp. z o.o.\" },\r\n    \"manufacturerAddress\": { \"type\": \"Property\", \"value\": \"ul. Ks. Londzina 61, 43-246 Strumień, Poland\" },\r\n    \"taricCode\": { \"type\": \"Property\", \"value\": \"7326901000\" },\r\n    \"durabilityMinYears\": { \"type\": \"Property\", \"value\": 5 },\r\n    \"durabilityMaxYears\": { \"type\": \"Property\", \"value\": 15 },\r\n    \"repairability\": { \"type\": \"Property\", \"value\": \"repairable_with_spare_parts\" },\r\n    \"manufacturingCarbonFootprint\": { \"type\": \"Property\", \"value\": 427.9, \"unitCode\": \"KGM\" },\r\n    \"partNumber\": { \"type\": \"Property\", \"value\": 3000001 },\r\n    \"manufacturingDate\": { \"type\": \"Property\", \"value\": \"2025-01-20\" },\r\n    \"returnRatio\": { \"type\": \"Property\", \"value\": 5 },\r\n    \"status\": { \"type\": \"Property\", \"value\": \"manufactured\" },\r\n    \"numberOfUses\": { \"type\": \"Property\", \"value\": 0 },\r\n    \"condition\": { \"type\": \"Property\", \"value\": \"new\" },\r\n    \"currentLocation\": { \"type\": \"Property\", \"value\": \"Plant Strumień\" },\r\n    \"lifecycleCarbonFootprint\": { \"type\": \"Property\", \"value\": 427.9, \"unitCode\": \"KGM\" },\r\n    \"registeredBy\": { \"type\": \"Property\", \"value\": \"demo@test.com\" }\r\n}",
-"options": {"raw": {"language": "json"}}
-},
-"url": {
-"raw": "localhost:1026/ngsi-ld/v1/entities",
-"host": ["localhost"],
-"port": "1026",
-"path": ["ngsi-ld","v1","entities"]
-}
-},
-"response": []
-},
-{
-"name": "UpdateProduct (Lifecycle fields)",
-"request": {
-"method": "PATCH",
-"header": [{"key": "Content-Type","value": "application/json"}],
-"body": {
-"mode": "raw",
-"raw": "{\r\n    \"status\": { \"type\": \"Property\", \"value\": \"in_use\" },\r\n    \"numberOfUses\": { \"type\": \"Property\", \"value\": 5 },\r\n    \"condition\": { \"type\": \"Property\", \"value\": \"good\" },\r\n    \"currentLocation\": { \"type\": \"Property\", \"value\": \"Plant Madrid\" },\r\n    \"lifecycleCarbonFootprint\": { \"type\": \"Property\", \"value\": 185.20, \"unitCode\": \"KGM\" }\r\n}",
-"options": {"raw": {"language": "json"}}
-},
-"url": {
-"raw": "localhost:1026/ngsi-ld/v1/entities/urn:ngsi-ld:Product:1000001/attrs",
-"host": ["localhost"],
-"port": "1026",
-"path": ["ngsi-ld","v1","entities","urn:ngsi-ld:Product:1000001","attrs"]
-}
-},
-"response": []
-},
-{
-"name": "GetProduct",
-"request": {
-"method": "GET",
-"header": [{"key": "Accept","value": "application/ld+json"}],
-"url": {
-"raw": "localhost:1026/ngsi-ld/v1/entities/urn:ngsi-ld:Product:1000001",
-"host": ["localhost"],
-"port": "1026",
-"path": ["ngsi-ld","v1","entities","urn:ngsi-ld:Product:1000001"]
-}
-},
-"response": []
-},
-{
-"name": "GetAllProducts",
-"request": {
-"method": "GET",
-"header": [{"key": "Accept","value": "application/ld+json"}],
-"url": {
-"raw": "localhost:1026/ngsi-ld/v1/entities?type=Product",
-"host": ["localhost"],
-"port": "1026",
-"path": ["ngsi-ld","v1","entities"],
-"query": [{"key": "type","value": "Product"}]
-}
-},
-"response": []
-},
-{
-"name": "DeleteProduct",
-"request": {
-"method": "DELETE",
-"header": [],
-"url": {
-"raw": "localhost:1026/ngsi-ld/v1/entities/urn:ngsi-ld:Product:1000001",
-"host": ["localhost"],
-"port": "1026",
-"path": ["ngsi-ld","v1","entities","urn:ngsi-ld:Product:1000001"]
-}
-},
-"response": []
-}
-]
-}
-]
-}
-]
+  "info": {
+    "_postman_id": "baebb8af-f53f-40d2-a0d2-f1355892f534",
+    "name": "UniMaaS - DPP",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "37438831"
+  },
+  "item": [
+    {
+      "name": "Orion-LD",
+      "item": [
+        {
+          "name": "1 - Subscription management",
+          "item": [
+            {
+              "name": "GetSubscriptions",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "localhost:1026/ngsi-ld/v1/subscriptions",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "1026",
+                  "path": [
+                    "ngsi-ld",
+                    "v1",
+                    "subscriptions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "CreateSubscription (Sync product in blockchain)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/ld+json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"id\": \"urn:ngsi-ld:Subscription:Product-Blockchain-Sync\",\n    \"type\": \"Subscription\",\n    \"description\": \"Notification to sync product on Blockchain (create or update)\",\n    \"entities\": [\n        {\n            \"type\": \"Product\"\n        }\n    ],\n    \"watchedAttributes\": [\"status\",\"numberOfUses\",\"condition\",\"currentLocation\",\"lastMaintenanceDate\",\"lifecycleCarbonFootprint\",\"plateNumber\",\"batchNumber\",\"driverId\",\"orderId\",\"destination\",\"operationalStatus\",\"maximumPalletCapacity\",\"refrigeratedVehicle\",\"gpsLocation\",\"averageSpeed\",\"remainingDistance\",\"currentLoad\",\"productType\",\"provider\",\"storageCategory\",\"storageRequirements\",\"expirationDate\",\"warehouseDock\",\"storageCell\",\"dimensions\",\"totalCost\",\"manufacturingCarbonFootprint\",\"technicalDocumentationReference\",\"material\",\"conformityStandards\",\"customizationLevel\",\"installationDate\",\"endOfLifeStatus\",\"confidentialityLevel\",\"maintenanceProgramReference\",\"averageCheckInterval\",\"documentIssueDate\",\"revisionNumber\",\"paperSafetyInfo\",\"maintenanceInstructionsURL\",\"endOfLifeInstructionsURL\",\"technicalDocumentationURL\",\"certificatesURL\",\"userManualURL\",\"documentOwner\",\"manufacturerId\",\"operatorName\",\"facilityIds\",\"facilityType\"],\n    \"status\": \"active\",\n    \"isActive\": true,\n    \"notification\": {\n        \"format\": \"normalized\",\n        \"endpoint\": {\n            \"uri\": \"http://api:3002/unimaas/sync\",\n            \"accept\": \"application/json\"\n        },\n        \"status\": \"ok\"\n    },\n    \"expiresAt\": \"2040-01-01T14:00:00.000Z\",\n    \"throttling\": 5,\n    \"@context\": \"https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context-v1.8.jsonld\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:1026/ngsi-ld/v1/subscriptions/",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "1026",
+                  "path": [
+                    "ngsi-ld",
+                    "v1",
+                    "subscriptions",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "CreateSubscription (Create product in blockchain)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/ld+json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"id\": \"urn:ngsi-ld:Subscription:Product-Blockchain\",\r\n    \"type\": \"Subscription\",\r\n    \"description\": \"Notification to register product on Blockchain when opType==1\",\r\n    \"entities\": [{\"type\": \"Product\"}],\r\n    \"q\": \"opType==1\",\r\n    \"status\": \"active\",\r\n    \"isActive\": true,\r\n    \"notification\": {\r\n        \"format\": \"normalized\",\r\n        \"endpoint\": {\r\n            \"uri\": \"http://api:3002/unimaas/create\",\r\n            \"accept\": \"application/json\"\r\n        },\r\n        \"status\": \"ok\"\r\n    },\r\n    \"expiresAt\": \"2040-01-01T14:00:00.000Z\",\r\n    \"throttling\": 5,\r\n    \"@context\": \"https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context-v1.8.jsonld\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "localhost:1026/ngsi-ld/v1/subscriptions/",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "1026",
+                  "path": [
+                    "ngsi-ld",
+                    "v1",
+                    "subscriptions",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "CreateSubscription (Update product in blockchain)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/ld+json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"id\": \"urn:ngsi-ld:Subscription:Product-Update\",\r\n    \"type\": \"Subscription\",\r\n    \"description\": \"Notification to update product on Blockchain when opType==2\",\r\n    \"entities\": [{\"type\": \"Product\"}],\r\n    \"watchedAttributes\": [\"status\",\"numberOfUses\",\"condition\",\"currentLocation\",\"lastMaintenanceDate\",\"lifecycleCarbonFootprint\",\"plateNumber\",\"batchNumber\",\"driverId\",\"orderId\",\"destination\",\"operationalStatus\",\"maximumPalletCapacity\",\"refrigeratedVehicle\",\"gpsLocation\",\"averageSpeed\",\"remainingDistance\",\"currentLoad\",\"productType\",\"provider\",\"storageCategory\",\"storageRequirements\",\"expirationDate\",\"warehouseDock\",\"storageCell\",\"dimensions\",\"totalCost\",\"manufacturingCarbonFootprint\",\"technicalDocumentationReference\",\"material\",\"conformityStandards\",\"customizationLevel\",\"installationDate\",\"endOfLifeStatus\",\"confidentialityLevel\",\"maintenanceProgramReference\",\"averageCheckInterval\",\"documentIssueDate\",\"revisionNumber\",\"paperSafetyInfo\",\"maintenanceInstructionsURL\",\"endOfLifeInstructionsURL\",\"technicalDocumentationURL\",\"certificatesURL\",\"userManualURL\",\"documentOwner\",\"manufacturerId\",\"operatorName\",\"facilityIds\",\"facilityType\"],\r\n    \"q\": \"opType==2\",\r\n    \"status\": \"active\",\r\n    \"isActive\": true,\r\n    \"notification\": {\r\n        \"format\": \"normalized\",\r\n        \"endpoint\": {\r\n            \"uri\": \"http://api:3002/unimaas/update\",\r\n            \"accept\": \"application/json\"\r\n        },\r\n        \"status\": \"ok\"\r\n    },\r\n    \"expiresAt\": \"2040-01-01T14:00:00.000Z\",\r\n    \"throttling\": 5,\r\n    \"@context\": \"https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context-v1.8.jsonld\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:1026/ngsi-ld/v1/subscriptions/",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "1026",
+                  "path": [
+                    "ngsi-ld",
+                    "v1",
+                    "subscriptions",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "DeleteSubscription (Create product in blockchain)",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:1026/ngsi-ld/v1/subscriptions/urn:ngsi-ld:Subscription:Product-Blockchain",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "1026",
+                  "path": [
+                    "ngsi-ld",
+                    "v1",
+                    "subscriptions",
+                    "urn:ngsi-ld:Subscription:Product-Blockchain"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "DeleteSubscription (Update product in blockchain)",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:1026/ngsi-ld/v1/subscriptions/urn:ngsi-ld:Subscription:Product-Update",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "1026",
+                  "path": [
+                    "ngsi-ld",
+                    "v1",
+                    "subscriptions",
+                    "urn:ngsi-ld:Subscription:Product-Update"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "DeleteSubscription (Legacy Asset-Blockchain)",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:1026/ngsi-ld/v1/subscriptions/urn:ngsi-ld:Subscription:Asset-Blockchain",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "1026",
+                  "path": [
+                    "ngsi-ld",
+                    "v1",
+                    "subscriptions",
+                    "urn:ngsi-ld:Subscription:Asset-Blockchain"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "DeleteSubscription (Legacy Asset-Update)",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:1026/ngsi-ld/v1/subscriptions/urn:ngsi-ld:Subscription:Asset-Update",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "1026",
+                  "path": [
+                    "ngsi-ld",
+                    "v1",
+                    "subscriptions",
+                    "urn:ngsi-ld:Subscription:Asset-Update"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "2 - Entity management (Product)",
+          "item": [
+            {
+              "name": "CreateProduct (Magnum optimum)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/ld+json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"@context\": [\n        \"https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld\"\n    ],\n    \"id\": \"urn:ngsi-ld:Product:1114567\",\n    \"type\": \"Product\",\n    \"modelName\": {\n        \"type\": \"Property\",\n        \"value\": \"Magnum optimum\"\n    },\n    \"description\": {\n        \"type\": \"Property\",\n        \"value\": \"Plastic returnable and foldable container\"\n    },\n    \"usePurpose\": {\n        \"type\": \"Property\",\n        \"value\": \"Transport raw materials and finished goods between manufacturing plants\"\n    },\n    \"manufacturerName\": {\n        \"type\": \"Property\",\n        \"value\": \"Schoeller Allibert GmbH\"\n    },\n    \"manufacturerAddress\": {\n        \"type\": \"Property\",\n        \"value\": \"Sacktannen 30, 19057 Schwerin, Germany\"\n    },\n    \"taricCode\": {\n        \"type\": \"Property\",\n        \"value\": \"39231090\"\n    },\n    \"durabilityMinYears\": {\n        \"type\": \"Property\",\n        \"value\": 5\n    },\n    \"durabilityMaxYears\": {\n        \"type\": \"Property\",\n        \"value\": 15\n    },\n    \"repairability\": {\n        \"type\": \"Property\",\n        \"value\": \"repairable_with_spare_parts\"\n    },\n    \"manufacturingCarbonFootprint\": {\n        \"type\": \"Property\",\n        \"value\": 176.58,\n        \"unitCode\": \"KGM\"\n    },\n    \"partNumber\": {\n        \"type\": \"Property\",\n        \"value\": \"1114567\"\n    },\n    \"manufacturingDate\": {\n        \"type\": \"Property\",\n        \"value\": \"2025-01-01\"\n    },\n    \"returnRatio\": {\n        \"type\": \"Property\",\n        \"value\": 3\n    },\n    \"status\": {\n        \"type\": \"Property\",\n        \"value\": \"manufactured\"\n    },\n    \"numberOfUses\": {\n        \"type\": \"Property\",\n        \"value\": 0\n    },\n    \"condition\": {\n        \"type\": \"Property\",\n        \"value\": \"new\"\n    },\n    \"currentLocation\": {\n        \"type\": \"Property\",\n        \"value\": \"Plant Valencia\"\n    },\n    \"lifecycleCarbonFootprint\": {\n        \"type\": \"Property\",\n        \"value\": 176.58,\n        \"unitCode\": \"KGM\"\n    },\n    \"registeredBy\": {\n        \"type\": \"Property\",\n        \"value\": \"demo@test.com\"\n    }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "localhost:1026/ngsi-ld/v1/entities",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "1026",
+                  "path": [
+                    "ngsi-ld",
+                    "v1",
+                    "entities"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "CreateProduct (Europallet)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/ld+json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"@context\": [\n        \"https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld\"\n    ],\n    \"id\": \"urn:ngsi-ld:Product:2224567\",\n    \"type\": \"Product\",\n    \"modelName\": {\n        \"type\": \"Property\",\n        \"value\": \"Europallet\"\n    },\n    \"description\": {\n        \"type\": \"Property\",\n        \"value\": \"Wooden pallet with 1.2x1.08 metres\"\n    },\n    \"usePurpose\": {\n        \"type\": \"Property\",\n        \"value\": \"Transport raw materials and finished goods between manufacturing plants\"\n    },\n    \"manufacturerName\": {\n        \"type\": \"Property\",\n        \"value\": \"DS Smith Poland\"\n    },\n    \"manufacturerAddress\": {\n        \"type\": \"Property\",\n        \"value\": \"ul. Malik\\u00f3w 150, 25-639 Kielce, Poland\"\n    },\n    \"taricCode\": {\n        \"type\": \"Property\",\n        \"value\": \"4415202000\"\n    },\n    \"durabilityMinYears\": {\n        \"type\": \"Property\",\n        \"value\": \"indefinitely\"\n    },\n    \"durabilityMaxYears\": {\n        \"type\": \"Property\",\n        \"value\": \"indefinitely\"\n    },\n    \"repairability\": {\n        \"type\": \"Property\",\n        \"value\": \"repairable\"\n    },\n    \"manufacturingCarbonFootprint\": {\n        \"type\": \"Property\",\n        \"value\": 7.75,\n        \"unitCode\": \"KGM\"\n    },\n    \"partNumber\": {\n        \"type\": \"Property\",\n        \"value\": \"2224567\"\n    },\n    \"manufacturingDate\": {\n        \"type\": \"Property\",\n        \"value\": \"2025-02-10\"\n    },\n    \"status\": {\n        \"type\": \"Property\",\n        \"value\": \"manufactured\"\n    },\n    \"numberOfUses\": {\n        \"type\": \"Property\",\n        \"value\": 0\n    },\n    \"condition\": {\n        \"type\": \"Property\",\n        \"value\": \"new\"\n    },\n    \"currentLocation\": {\n        \"type\": \"Property\",\n        \"value\": \"Warehouse Madrid\"\n    },\n    \"lifecycleCarbonFootprint\": {\n        \"type\": \"Property\",\n        \"value\": 7.75,\n        \"unitCode\": \"KGM\"\n    },\n    \"registeredBy\": {\n        \"type\": \"Property\",\n        \"value\": \"demo@test.com\"\n    }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "localhost:1026/ngsi-ld/v1/entities",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "1026",
+                  "path": [
+                    "ngsi-ld",
+                    "v1",
+                    "entities"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "CreateProduct (B-container)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/ld+json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"@context\": [\n        \"https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld\"\n    ],\n    \"id\": \"urn:ngsi-ld:Product:3334567\",\n    \"type\": \"Product\",\n    \"modelName\": {\n        \"type\": \"Property\",\n        \"value\": \"B-container\"\n    },\n    \"description\": {\n        \"type\": \"Property\",\n        \"value\": \"Metal returnable and foldable container\"\n    },\n    \"usePurpose\": {\n        \"type\": \"Property\",\n        \"value\": \"Transport raw materials and finished goods between manufacturing plants\"\n    },\n    \"manufacturerName\": {\n        \"type\": \"Property\",\n        \"value\": \"STRUMET sp. z o.o.\"\n    },\n    \"manufacturerAddress\": {\n        \"type\": \"Property\",\n        \"value\": \"ul. Ks. Londzina 61, 43-246 Strumie\\u0144, Poland\"\n    },\n    \"taricCode\": {\n        \"type\": \"Property\",\n        \"value\": \"7326901000\"\n    },\n    \"durabilityMinYears\": {\n        \"type\": \"Property\",\n        \"value\": 5\n    },\n    \"durabilityMaxYears\": {\n        \"type\": \"Property\",\n        \"value\": 15\n    },\n    \"repairability\": {\n        \"type\": \"Property\",\n        \"value\": \"repairable_with_spare_parts\"\n    },\n    \"manufacturingCarbonFootprint\": {\n        \"type\": \"Property\",\n        \"value\": 427.9,\n        \"unitCode\": \"KGM\"\n    },\n    \"partNumber\": {\n        \"type\": \"Property\",\n        \"value\": \"3334567\"\n    },\n    \"manufacturingDate\": {\n        \"type\": \"Property\",\n        \"value\": \"2025-03-05\"\n    },\n    \"returnRatio\": {\n        \"type\": \"Property\",\n        \"value\": 4\n    },\n    \"status\": {\n        \"type\": \"Property\",\n        \"value\": \"manufactured\"\n    },\n    \"numberOfUses\": {\n        \"type\": \"Property\",\n        \"value\": 0\n    },\n    \"condition\": {\n        \"type\": \"Property\",\n        \"value\": \"new\"\n    },\n    \"currentLocation\": {\n        \"type\": \"Property\",\n        \"value\": \"Plant Barcelona\"\n    },\n    \"lifecycleCarbonFootprint\": {\n        \"type\": \"Property\",\n        \"value\": 427.9,\n        \"unitCode\": \"KGM\"\n    },\n    \"registeredBy\": {\n        \"type\": \"Property\",\n        \"value\": \"demo@test.com\"\n    }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "localhost:1026/ngsi-ld/v1/entities",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "1026",
+                  "path": [
+                    "ngsi-ld",
+                    "v1",
+                    "entities"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "CreateProduct (CATONE Truck)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/ld+json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"@context\": [\n        \"https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld\"\n    ],\n    \"id\": \"urn:ngsi-ld:Product:ABC-1234\",\n    \"type\": \"Product\",\n    \"modelName\": {\n        \"type\": \"Property\",\n        \"value\": \"Truck\"\n    },\n    \"description\": {\n        \"type\": \"Property\",\n        \"value\": \"Logistics truck for pallet transport and delivery operations\"\n    },\n    \"usePurpose\": {\n        \"type\": \"Property\",\n        \"value\": \"Transport goods between warehouses, docks and destinations\"\n    },\n    \"manufacturerName\": {\n        \"type\": \"Property\",\n        \"value\": \"Catone Logistica Srl\"\n    },\n    \"plateNumber\": {\n        \"type\": \"Property\",\n        \"value\": \"ABC-1234\"\n    },\n    \"maximumPalletCapacity\": {\n        \"type\": \"Property\",\n        \"value\": 33\n    },\n    \"refrigeratedVehicle\": {\n        \"type\": \"Property\",\n        \"value\": true\n    },\n    \"driverId\": {\n        \"type\": \"Property\",\n        \"value\": \"DRV-001\"\n    },\n    \"orderId\": {\n        \"type\": \"Property\",\n        \"value\": \"ORD-9001\"\n    },\n    \"destination\": {\n        \"type\": \"Property\",\n        \"value\": \"Warehouse Milano\"\n    },\n    \"operationalStatus\": {\n        \"type\": \"Property\",\n        \"value\": \"assigned\"\n    },\n    \"averageSpeed\": {\n        \"type\": \"Property\",\n        \"value\": 0\n    },\n    \"remainingDistance\": {\n        \"type\": \"Property\",\n        \"value\": 0\n    },\n    \"currentLoad\": {\n        \"type\": \"Property\",\n        \"value\": 0\n    },\n    \"registeredBy\": {\n        \"type\": \"Property\",\n        \"value\": \"demo@test.com\"\n    }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "localhost:1026/ngsi-ld/v1/entities",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "1026",
+                  "path": [
+                    "ngsi-ld",
+                    "v1",
+                    "entities"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "CreateProduct (CATONE Frozen Goods)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/ld+json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"@context\": [\n        \"https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld\"\n    ],\n    \"id\": \"urn:ngsi-ld:Product:BATCH-2026-001\",\n    \"type\": \"Product\",\n    \"modelName\": {\n        \"type\": \"Property\",\n        \"value\": \"Frozen Goods\"\n    },\n    \"description\": {\n        \"type\": \"Property\",\n        \"value\": \"Perishable goods batch managed in cold-chain logistics\"\n    },\n    \"usePurpose\": {\n        \"type\": \"Property\",\n        \"value\": \"Track storage and delivery of refrigerated or frozen products\"\n    },\n    \"manufacturerName\": {\n        \"type\": \"Property\",\n        \"value\": \"Catone Logistica Srl\"\n    },\n    \"batchNumber\": {\n        \"type\": \"Property\",\n        \"value\": \"BATCH-2026-001\"\n    },\n    \"expirationDate\": {\n        \"type\": \"Property\",\n        \"value\": \"2026-12-31\"\n    },\n    \"productType\": {\n        \"type\": \"Property\",\n        \"value\": \"frozen food\"\n    },\n    \"provider\": {\n        \"type\": \"Property\",\n        \"value\": \"Provider-A\"\n    },\n    \"storageCategory\": {\n        \"type\": \"Property\",\n        \"value\": \"frozen\"\n    },\n    \"storageRequirements\": {\n        \"type\": \"Property\",\n        \"value\": \"-18C to -22C\"\n    },\n    \"status\": {\n        \"type\": \"Property\",\n        \"value\": \"stored\"\n    },\n    \"currentLocation\": {\n        \"type\": \"Property\",\n        \"value\": \"\"\n    },\n    \"warehouseDock\": {\n        \"type\": \"Property\",\n        \"value\": \"\"\n    },\n    \"storageCell\": {\n        \"type\": \"Property\",\n        \"value\": \"\"\n    },\n    \"registeredBy\": {\n        \"type\": \"Property\",\n        \"value\": \"demo@test.com\"\n    }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "localhost:1026/ngsi-ld/v1/entities",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "1026",
+                  "path": [
+                    "ngsi-ld",
+                    "v1",
+                    "entities"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "CreateProduct (ANV Stairs)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/ld+json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"@context\": [\n        \"https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld\"\n    ],\n    \"id\": \"urn:ngsi-ld:Product:ANV-STAIRS-01\",\n    \"type\": \"Product\",\n    \"modelName\": {\n        \"type\": \"Property\",\n        \"value\": \"Precast Technical Stairs\"\n    },\n    \"description\": {\n        \"type\": \"Property\",\n        \"value\": \"Precast vertical communication element\"\n    },\n    \"usePurpose\": {\n        \"type\": \"Property\",\n        \"value\": \"Reduce construction time\"\n    },\n    \"manufacturerName\": {\n        \"type\": \"Property\",\n        \"value\": \"ANV / PIAP\"\n    },\n    \"material\": {\n        \"type\": \"Property\",\n        \"value\": \"3D printing concrete\"\n    },\n    \"durabilityMinYears\": {\n        \"type\": \"Property\",\n        \"value\": 50\n    },\n    \"durabilityMaxYears\": {\n        \"type\": \"Property\",\n        \"value\": 75\n    },\n    \"repairability\": {\n        \"type\": \"Property\",\n        \"value\": 3\n    },\n    \"partNumber\": {\n        \"type\": \"Property\",\n        \"value\": \"ANV-STAIRS-01\"\n    },\n    \"manufacturingDate\": {\n        \"type\": \"Property\",\n        \"value\": \"2026-01-01\"\n    },\n    \"dimensions\": {\n        \"type\": \"Property\",\n        \"value\": \"2.1x0.35x0.8 m\"\n    },\n    \"totalCost\": {\n        \"type\": \"Property\",\n        \"value\": 1157.0,\n        \"unitCode\": \"EUR\"\n    },\n    \"manufacturingCarbonFootprint\": {\n        \"type\": \"Property\",\n        \"value\": 167.1,\n        \"unitCode\": \"KGM\"\n    },\n    \"status\": {\n        \"type\": \"Property\",\n        \"value\": \"manufactured\"\n    },\n    \"condition\": {\n        \"type\": \"Property\",\n        \"value\": \"new\"\n    },\n    \"currentLocation\": {\n        \"type\": \"Property\",\n        \"value\": \"construction_site\"\n    },\n    \"lifecycleCarbonFootprint\": {\n        \"type\": \"Property\",\n        \"value\": 167.1,\n        \"unitCode\": \"KGM\"\n    },\n    \"registeredBy\": {\n        \"type\": \"Property\",\n        \"value\": \"demo@test.com\"\n    }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "localhost:1026/ngsi-ld/v1/entities",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "1026",
+                  "path": [
+                    "ngsi-ld",
+                    "v1",
+                    "entities"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "CreateProduct (ANV Foundation)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/ld+json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"@context\": [\n        \"https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld\"\n    ],\n    \"id\": \"urn:ngsi-ld:Product:ANV-FOUNDATION-02\",\n    \"type\": \"Product\",\n    \"modelName\": {\n        \"type\": \"Property\",\n        \"value\": \"Foundation (footing)\"\n    },\n    \"description\": {\n        \"type\": \"Property\",\n        \"value\": \"Wide-base reinforced concrete foundation component\"\n    },\n    \"usePurpose\": {\n        \"type\": \"Property\",\n        \"value\": \"Transfers and distributes structural loads to soil\"\n    },\n    \"manufacturerName\": {\n        \"type\": \"Property\",\n        \"value\": \"ANV / PIAP\"\n    },\n    \"material\": {\n        \"type\": \"Property\",\n        \"value\": \"Reinforced concrete\"\n    },\n    \"durabilityMinYears\": {\n        \"type\": \"Property\",\n        \"value\": 50\n    },\n    \"durabilityMaxYears\": {\n        \"type\": \"Property\",\n        \"value\": 75\n    },\n    \"repairability\": {\n        \"type\": \"Property\",\n        \"value\": 3\n    },\n    \"conformityStandards\": {\n        \"type\": \"Property\",\n        \"value\": \"EN 196-1, EN 13412, ASTM C109, ASTM C469, ASTM C348\"\n    },\n    \"partNumber\": {\n        \"type\": \"Property\",\n        \"value\": \"ANV-FOUNDATION-02\"\n    },\n    \"manufacturingDate\": {\n        \"type\": \"Property\",\n        \"value\": \"2026-01-01\"\n    },\n    \"technicalDocumentationReference\": {\n        \"type\": \"Property\",\n        \"value\": \"Design plans, templates or 3D files\"\n    },\n    \"status\": {\n        \"type\": \"Property\",\n        \"value\": \"manufactured\"\n    },\n    \"condition\": {\n        \"type\": \"Property\",\n        \"value\": \"new\"\n    },\n    \"currentLocation\": {\n        \"type\": \"Property\",\n        \"value\": \"construction_site\"\n    },\n    \"confidentialityLevel\": {\n        \"type\": \"Property\",\n        \"value\": \"restricted\"\n    },\n    \"registeredBy\": {\n        \"type\": \"Property\",\n        \"value\": \"demo@test.com\"\n    }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "localhost:1026/ngsi-ld/v1/entities",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "1026",
+                  "path": [
+                    "ngsi-ld",
+                    "v1",
+                    "entities"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "CreateProduct (ANV Parkour)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/ld+json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"@context\": [\n        \"https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld\"\n    ],\n    \"id\": \"urn:ngsi-ld:Product:ANV-PARKOUR-03\",\n    \"type\": \"Product\",\n    \"modelName\": {\n        \"type\": \"Property\",\n        \"value\": \"Precast Parkour Elements\"\n    },\n    \"description\": {\n        \"type\": \"Property\",\n        \"value\": \"Durable outdoor training facility for free running, vaulting, climbing and balancing\"\n    },\n    \"usePurpose\": {\n        \"type\": \"Property\",\n        \"value\": \"Creates customizable playgrounds and training areas\"\n    },\n    \"manufacturerName\": {\n        \"type\": \"Property\",\n        \"value\": \"ANV / PIAP\"\n    },\n    \"material\": {\n        \"type\": \"Property\",\n        \"value\": \"3D printed concrete\"\n    },\n    \"durabilityMinYears\": {\n        \"type\": \"Property\",\n        \"value\": 50\n    },\n    \"durabilityMaxYears\": {\n        \"type\": \"Property\",\n        \"value\": 75\n    },\n    \"repairability\": {\n        \"type\": \"Property\",\n        \"value\": 3\n    },\n    \"customizationLevel\": {\n        \"type\": \"Property\",\n        \"value\": \"High\"\n    },\n    \"conformityStandards\": {\n        \"type\": \"Property\",\n        \"value\": \"EN 196-1, EN 13412, ASTM C109, ASTM C469, ASTM C348\"\n    },\n    \"partNumber\": {\n        \"type\": \"Property\",\n        \"value\": \"ANV-PARKOUR-03\"\n    },\n    \"manufacturingDate\": {\n        \"type\": \"Property\",\n        \"value\": \"2026-01-01\"\n    },\n    \"technicalDocumentationReference\": {\n        \"type\": \"Property\",\n        \"value\": \"Design plans, templates or 3D files\"\n    },\n    \"status\": {\n        \"type\": \"Property\",\n        \"value\": \"manufactured\"\n    },\n    \"condition\": {\n        \"type\": \"Property\",\n        \"value\": \"new\"\n    },\n    \"currentLocation\": {\n        \"type\": \"Property\",\n        \"value\": \"construction_site\"\n    },\n    \"confidentialityLevel\": {\n        \"type\": \"Property\",\n        \"value\": \"restricted\"\n    },\n    \"registeredBy\": {\n        \"type\": \"Property\",\n        \"value\": \"demo@test.com\"\n    }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "localhost:1026/ngsi-ld/v1/entities",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "1026",
+                  "path": [
+                    "ngsi-ld",
+                    "v1",
+                    "entities"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "CreateProduct (AEGEAN Aircraft)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/ld+json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"@context\": [\n        \"https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld\"\n    ],\n    \"id\": \"urn:ngsi-ld:Product:AC-MAAS-01\",\n    \"type\": \"Product\",\n    \"modelName\": {\n        \"type\": \"Property\",\n        \"value\": \"Commercial Passenger Aircraft - single aisle\"\n    },\n    \"description\": {\n        \"type\": \"Property\",\n        \"value\": \"Commercial aircraft for short/medium haul\"\n    },\n    \"usePurpose\": {\n        \"type\": \"Property\",\n        \"value\": \"Passenger air transport\"\n    },\n    \"manufacturerName\": {\n        \"type\": \"Property\",\n        \"value\": \"Restricted\"\n    },\n    \"manufacturerAddress\": {\n        \"type\": \"Property\",\n        \"value\": \"Restricted\"\n    },\n    \"taricCode\": {\n        \"type\": \"Property\",\n        \"value\": \"N/A\"\n    },\n    \"durabilityMinYears\": {\n        \"type\": \"Property\",\n        \"value\": 25\n    },\n    \"durabilityMaxYears\": {\n        \"type\": \"Property\",\n        \"value\": 30\n    },\n    \"repairability\": {\n        \"type\": \"Property\",\n        \"value\": \"Internal maintenance score\"\n    },\n    \"maintenanceInstructionsURL\": {\n        \"type\": \"Property\",\n        \"value\": \"Restricted internal portal\"\n    },\n    \"endOfLifeInstructionsURL\": {\n        \"type\": \"Property\",\n        \"value\": \"Restricted\"\n    },\n    \"technicalDocumentationURL\": {\n        \"type\": \"Property\",\n        \"value\": \"Restricted\"\n    },\n    \"certificatesURL\": {\n        \"type\": \"Property\",\n        \"value\": \"Restricted\"\n    },\n    \"userManualURL\": {\n        \"type\": \"Property\",\n        \"value\": \"Restricted\"\n    },\n    \"documentOwner\": {\n        \"type\": \"Property\",\n        \"value\": \"Aircraft OEM / Airline Operator\"\n    },\n    \"confidentialityLevel\": {\n        \"type\": \"Property\",\n        \"value\": \"restricted\"\n    },\n    \"manufacturerId\": {\n        \"type\": \"Property\",\n        \"value\": \"Restricted\"\n    },\n    \"operatorName\": {\n        \"type\": \"Property\",\n        \"value\": \"AEGEAN Airlines\"\n    },\n    \"facilityIds\": {\n        \"type\": \"Property\",\n        \"value\": \"Internal IDs\"\n    },\n    \"facilityType\": {\n        \"type\": \"Property\",\n        \"value\": \"service / maintenance\"\n    },\n    \"partNumber\": {\n        \"type\": \"Property\",\n        \"value\": \"AC-MAAS-01\"\n    },\n    \"manufacturingDate\": {\n        \"type\": \"Property\",\n        \"value\": \"2020-01-01\"\n    },\n    \"maintenanceProgramReference\": {\n        \"type\": \"Property\",\n        \"value\": \"MP-AEGEAN-A320\"\n    },\n    \"averageCheckInterval\": {\n        \"type\": \"Property\",\n        \"value\": 500\n    },\n    \"documentIssueDate\": {\n        \"type\": \"Property\",\n        \"value\": \"2026-01-01\"\n    },\n    \"revisionNumber\": {\n        \"type\": \"Property\",\n        \"value\": 1\n    },\n    \"paperSafetyInfo\": {\n        \"type\": \"Property\",\n        \"value\": true\n    },\n    \"status\": {\n        \"type\": \"Property\",\n        \"value\": \"in-use\"\n    },\n    \"numberOfUses\": {\n        \"type\": \"Property\",\n        \"value\": 0\n    },\n    \"condition\": {\n        \"type\": \"Property\",\n        \"value\": \"good\"\n    },\n    \"currentLocation\": {\n        \"type\": \"Property\",\n        \"value\": \"ATH Airport\"\n    },\n    \"registeredBy\": {\n        \"type\": \"Property\",\n        \"value\": \"demo@test.com\"\n    }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "localhost:1026/ngsi-ld/v1/entities",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "1026",
+                  "path": [
+                    "ngsi-ld",
+                    "v1",
+                    "entities"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "UpdateProduct (Lifecycle fields)",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"status\": { \"type\": \"Property\", \"value\": \"in_use\" },\r\n    \"numberOfUses\": { \"type\": \"Property\", \"value\": 5 },\r\n    \"condition\": { \"type\": \"Property\", \"value\": \"good\" },\r\n    \"currentLocation\": { \"type\": \"Property\", \"value\": \"Plant Madrid\" },\r\n    \"lifecycleCarbonFootprint\": { \"type\": \"Property\", \"value\": 185.20, \"unitCode\": \"KGM\" }\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "localhost:1026/ngsi-ld/v1/entities/urn:ngsi-ld:Product:1000001/attrs",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "1026",
+                  "path": [
+                    "ngsi-ld",
+                    "v1",
+                    "entities",
+                    "urn:ngsi-ld:Product:1000001",
+                    "attrs"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "GetProduct",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/ld+json"
+                  }
+                ],
+                "url": {
+                  "raw": "localhost:1026/ngsi-ld/v1/entities/urn:ngsi-ld:Product:1000001",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "1026",
+                  "path": [
+                    "ngsi-ld",
+                    "v1",
+                    "entities",
+                    "urn:ngsi-ld:Product:1000001"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "GetAllProducts",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/ld+json"
+                  }
+                ],
+                "url": {
+                  "raw": "localhost:1026/ngsi-ld/v1/entities?type=Product",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "1026",
+                  "path": [
+                    "ngsi-ld",
+                    "v1",
+                    "entities"
+                  ],
+                  "query": [
+                    {
+                      "key": "type",
+                      "value": "Product"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "DeleteProduct",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "localhost:1026/ngsi-ld/v1/entities/urn:ngsi-ld:Product:1000001",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "1026",
+                  "path": [
+                    "ngsi-ld",
+                    "v1",
+                    "entities",
+                    "urn:ngsi-ld:Product:1000001"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

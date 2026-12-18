@@ -7,10 +7,12 @@ from product_models import (
     getModelChoices,
     getModelDynamicFields,
     getModelServiceFields,
+    getModelIdField,
     SERVICE_FIELD_LABELS,
     SERVICE_FIELD_UNITS,
     SERVICE_FIELD_DESCRIPTIONS,
     SERVICE_FIELD_TYPES,
+    SERVICE_FIELD_CHOICES,
     LIFECYCLE_FIELD_LABELS,
     getLifecycleDefaults,
 )
@@ -63,8 +65,13 @@ def buildServiceFieldMetadata(serviceFieldKeys):
             "unit": SERVICE_FIELD_UNITS.get(fieldName, ""),
             "description": SERVICE_FIELD_DESCRIPTIONS.get(fieldName, ""),
             "inputType": SERVICE_FIELD_TYPES.get(fieldName, "text"),
+            "choices": SERVICE_FIELD_CHOICES.get(fieldName, []),
         })
     return metadata
+
+
+def buildDynamicFieldMetadata(dynamicFieldKeys):
+    return buildServiceFieldMetadata(dynamicFieldKeys)
 
 
 def buildAdditionalLifecycleFieldMetadata(lifecycleDefaults):
@@ -87,6 +94,25 @@ def buildAdditionalLifecycleFieldMetadata(lifecycleDefaults):
         })
 
     return metadata
+
+
+def getProductInstanceId(product, modelKey=None):
+    """Resolve display/route ID from model idField (partNumber, plateNumber, batchNumber)."""
+    if modelKey:
+        idField = getModelIdField(modelKey)
+        value = product.get(idField)
+        if not isMissingValue(value):
+            return str(value).strip()
+
+    for fieldName in ("partNumber", "plateNumber", "batchNumber"):
+        value = product.get(fieldName)
+        if not isMissingValue(value):
+            return str(value).strip()
+
+    entityId = str(product.get("id") or "")
+    if ":" in entityId:
+        return entityId.rsplit(":", 1)[-1]
+    return entityId
 
 
 @productBP.route("/registerProduct", methods=['GET', 'POST'])
@@ -131,12 +157,12 @@ def registerProductInstance(modelKey):
 
     dynamicFieldKeys = getModelDynamicFields(modelKey)
     serviceFieldKeys = getModelServiceFields(modelKey)
+    dynamicFieldMetadata = buildDynamicFieldMetadata(dynamicFieldKeys)
     serviceFieldMetadata = buildServiceFieldMetadata(serviceFieldKeys)
     lifecycleDefaults = getLifecycleDefaults(modelKey)
     additionalLifecycleFields = buildAdditionalLifecycleFieldMetadata(lifecycleDefaults)
+    idField = getModelIdField(modelKey)
 
-    hasReturnRatio = "returnRatio" in dynamicFieldKeys or productModel.get("hasReturnRatio", False)
-    showCurrentLocation = "currentLocation" in dynamicFieldKeys
     showNumberOfUses = "numberOfUses" in lifecycleDefaults
     showLastMaintenanceDate = "lastMaintenanceDate" in lifecycleDefaults
     showLifecycleCarbonFootprint = (
@@ -145,11 +171,13 @@ def registerProductInstance(modelKey):
         or "manufacturingCarbonFootprint" in serviceFieldKeys
     )
 
-    requiredDynamicFields = []
-    if showCurrentLocation:
-        requiredDynamicFields.append("currentLocation")
-    if hasReturnRatio:
-        requiredDynamicFields.append("returnRatio")
+    requiredDynamicFields = [idField]
+    for fieldName in dynamicFieldKeys:
+        if fieldName == idField:
+            continue
+        if fieldName == "refrigeratedVehicle":
+            continue
+        requiredDynamicFields.append(fieldName)
     requiredDynamicFields.extend(serviceFieldKeys)
 
     if form.validate_on_submit():
@@ -157,22 +185,28 @@ def registerProductInstance(modelKey):
             flash('Please complete the required fields for this model.', 'warning')
         else:
             userEmail = (userinfo.get("email") or "").strip().lower()
-            data = fillInData(form, productModel, modelKey=modelKey, userEmail=userEmail)
-            orionURL = f"{config.orionURL}/ngsi-ld/v1/entities"
-            headers = {
-                "Content-Type": "application/ld+json"
-            }
-
             try:
-                response = httpSession.post(orionURL, json=data, headers=headers)
-                if response.status_code in [201, 204]:
-                    flash('Product successfully registered in the system.', 'success')
-                    return redirect(url_for('general.home'))
-                else:
-                    flash(f'Error registering product in Orion-LD: {response.status_code} - {response.text}', 'danger')
-            except requests.exceptions.RequestException as e:
-                logger.error(f"Connection error to Orion-LD: {e}")
-                flash(f'Connection error with Orion-LD: {str(e)}', 'danger')
+                data = fillInData(form, productModel, modelKey=modelKey, userEmail=userEmail)
+            except ValueError as e:
+                flash(str(e), 'warning')
+                data = None
+
+            if data is not None:
+                orionURL = f"{config.orionURL}/ngsi-ld/v1/entities"
+                headers = {
+                    "Content-Type": "application/ld+json"
+                }
+
+                try:
+                    response = httpSession.post(orionURL, json=data, headers=headers)
+                    if response.status_code in [201, 204]:
+                        flash('Product successfully registered in the system.', 'success')
+                        return redirect(url_for('general.home'))
+                    else:
+                        flash(f'Error registering product in Orion-LD: {response.status_code} - {response.text}', 'danger')
+                except requests.exceptions.RequestException as e:
+                    logger.error(f"Connection error to Orion-LD: {e}")
+                    flash(f'Connection error with Orion-LD: {str(e)}', 'danger')
 
     return render_template(
         'register_product.html',
@@ -182,8 +216,7 @@ def registerProductInstance(modelKey):
         productModel=productModel,
         modelKey=modelKey,
         fixedFieldLabels=FIXED_FIELD_LABELS,
-        hasReturnRatio=hasReturnRatio,
-        showCurrentLocation=showCurrentLocation,
+        dynamicFieldMetadata=dynamicFieldMetadata,
         showNumberOfUses=showNumberOfUses,
         showLastMaintenanceDate=showLastMaintenanceDate,
         serviceFieldMetadata=serviceFieldMetadata,
@@ -270,23 +303,33 @@ def productDetail(partNumber):
         canEdit = True
 
     modelKey, modelConfig = getProductModelByName(product.get("modelName"))
+    dynamicFieldKeys = getModelDynamicFields(modelKey) if modelConfig else []
+    dynamicFieldMetadata = buildDynamicFieldMetadata(dynamicFieldKeys)
     serviceFieldMetadata = buildServiceFieldMetadata(modelConfig.get("serviceFields", []) if modelConfig else [])
     lifecycleDefaults = getLifecycleDefaults(modelKey) if modelConfig else {}
     additionalLifecycleFields = buildAdditionalLifecycleFieldMetadata(lifecycleDefaults)
     additionalLifecycleFieldKeys = [field["key"] for field in additionalLifecycleFields]
     showLifecycleCarbonFootprint = not isMissingValue(product.get("lifecycleCarbonFootprint"))
+    instanceId = getProductInstanceId(product, modelKey)
 
     return render_template(
         'product_detail.html',
-        title=f'Product #{partNumber}',
+        title=f'Product #{instanceId}',
         product=product,
+        instanceId=instanceId,
         userinfo=userinfo,
         canEdit=canEdit,
         fixedFieldLabels=FIXED_FIELD_LABELS,
+        dynamicFieldMetadata=dynamicFieldMetadata,
         serviceFieldMetadata=serviceFieldMetadata,
         additionalLifecycleFields=additionalLifecycleFields,
         additionalLifecycleFieldKeys=additionalLifecycleFieldKeys,
         showLifecycleCarbonFootprint=showLifecycleCarbonFootprint,
+        showStatus="status" in lifecycleDefaults or not isMissingValue(product.get("status")),
+        showCondition="condition" in lifecycleDefaults or not isMissingValue(product.get("condition")),
+        showCurrentLocation="currentLocation" in lifecycleDefaults or not isMissingValue(product.get("currentLocation")),
+        showNumberOfUses="numberOfUses" in lifecycleDefaults or not isMissingValue(product.get("numberOfUses")),
+        showLastMaintenanceDate="lastMaintenanceDate" in lifecycleDefaults or not isMissingValue(product.get("lastMaintenanceDate")),
     )
 
 
@@ -312,6 +355,12 @@ def editProduct(partNumber):
 
     modelKey, modelConfig = getProductModelByName(product.get("modelName"))
     lifecycleDefaults = getLifecycleDefaults(modelKey) if modelConfig else {}
+    additionalLifecycleFields = buildAdditionalLifecycleFieldMetadata(lifecycleDefaults)
+    instanceId = getProductInstanceId(product, modelKey)
+
+    showStatus = "status" in lifecycleDefaults
+    showCondition = "condition" in lifecycleDefaults
+    showCurrentLocation = "currentLocation" in lifecycleDefaults
     showNumberOfUses = "numberOfUses" in lifecycleDefaults
     showLastMaintenanceDate = "lastMaintenanceDate" in lifecycleDefaults
     showLifecycleCarbonFootprint = (
@@ -319,6 +368,8 @@ def editProduct(partNumber):
         or (modelConfig and modelConfig.get("manufacturingCarbonFootprint") is not None)
         or (modelConfig and "manufacturingCarbonFootprint" in modelConfig.get("serviceFields", []))
     )
+    # Truck uses operationalStatus instead of classic status
+    showOperationalStatus = "operationalStatus" in (modelConfig.get("dynamicFields", []) if modelConfig else [])
 
     form = forms.EditProductForm()
 
@@ -330,9 +381,14 @@ def editProduct(partNumber):
         else:
             updatePayload = buildEditPayload(
                 form,
+                includeStatus=showStatus,
+                includeCondition=showCondition,
+                includeCurrentLocation=showCurrentLocation,
                 includeNumberOfUses=showNumberOfUses,
                 includeLastMaintenanceDate=showLastMaintenanceDate,
                 includeLifecycleCarbonFootprint=showLifecycleCarbonFootprint,
+                includeOperationalStatus=showOperationalStatus,
+                additionalLifecycleFieldKeys=[f["key"] for f in additionalLifecycleFields],
             )
             entityId = product["id"]
 
@@ -343,7 +399,7 @@ def editProduct(partNumber):
                 response = httpSession.patch(orionURL, json=updatePayload, headers=headers, timeout=10)
                 if response.status_code in [204, 207]:
                     flash('Product updated successfully.', 'success')
-                    return redirect(url_for('product.productDetail', partNumber=partNumber))
+                    return redirect(url_for('product.productDetail', partNumber=instanceId))
                 else:
                     flash(f'Error updating product: {response.status_code} - {response.text}', 'danger')
             except requests.exceptions.RequestException as e:
@@ -351,11 +407,14 @@ def editProduct(partNumber):
                 flash(f'Connection error with Orion-LD: {str(e)}', 'danger')
 
     elif request.method == 'GET':
-        form.status.data = product.get("status", "manufactured")
+        if showStatus:
+            form.status.data = product.get("status", "manufactured")
         if showNumberOfUses:
             form.numberOfUses.data = product.get("numberOfUses", 0)
-        form.condition.data = product.get("condition", "new")
-        form.currentLocation.data = product.get("currentLocation", "")
+        if showCondition:
+            form.condition.data = product.get("condition", "new")
+        if showCurrentLocation:
+            form.currentLocation.data = product.get("currentLocation", "")
         if showLastMaintenanceDate:
             lastMaintenance = product.get("lastMaintenanceDate")
             if lastMaintenance:
@@ -365,17 +424,37 @@ def editProduct(partNumber):
                     pass
         if showLifecycleCarbonFootprint:
             form.lifecycleCarbonFootprint.data = product.get("lifecycleCarbonFootprint")
+        if showOperationalStatus:
+            form.operationalStatus.data = product.get("operationalStatus") or ""
+        for fieldMeta in additionalLifecycleFields:
+            field = getattr(form, fieldMeta["key"], None)
+            if field is None:
+                continue
+            value = product.get(fieldMeta["key"])
+            if fieldMeta["key"] in ("installationDate",) and value:
+                try:
+                    field.data = date.fromisoformat(str(value)[:10])
+                except (ValueError, TypeError):
+                    field.data = None
+            else:
+                field.data = value if value is not None else ""
 
     return render_template(
         'edit_product.html',
-        title=f'Edit Product #{partNumber}',
+        title=f'Edit Product #{instanceId}',
         form=form,
         product=product,
+        instanceId=instanceId,
         userinfo=userinfo,
         fixedFieldLabels=FIXED_FIELD_LABELS,
+        additionalLifecycleFields=additionalLifecycleFields,
+        showStatus=showStatus,
+        showCondition=showCondition,
+        showCurrentLocation=showCurrentLocation,
         showNumberOfUses=showNumberOfUses,
         showLastMaintenanceDate=showLastMaintenanceDate,
         showLifecycleCarbonFootprint=showLifecycleCarbonFootprint,
+        showOperationalStatus=showOperationalStatus,
     )
 
 
@@ -401,16 +480,24 @@ def fetchProductByPartNumber(partNumber):
 
 def buildEditPayload(
     form,
+    includeStatus=True,
+    includeCondition=True,
+    includeCurrentLocation=True,
     includeNumberOfUses=True,
     includeLastMaintenanceDate=True,
     includeLifecycleCarbonFootprint=True,
+    includeOperationalStatus=False,
+    additionalLifecycleFieldKeys=None,
 ):
     """Build NGSI-LD PATCH payload from edit form data."""
-    payload = {
-        "status": {"type": "Property", "value": form.status.data},
-        "condition": {"type": "Property", "value": form.condition.data},
-        "currentLocation": {"type": "Property", "value": form.currentLocation.data},
-    }
+    payload = {}
+
+    if includeStatus and not isMissingValue(form.status.data):
+        payload["status"] = {"type": "Property", "value": form.status.data}
+    if includeCondition and not isMissingValue(form.condition.data):
+        payload["condition"] = {"type": "Property", "value": form.condition.data}
+    if includeCurrentLocation and form.currentLocation.data is not None:
+        payload["currentLocation"] = {"type": "Property", "value": form.currentLocation.data}
 
     if includeNumberOfUses and not isMissingValue(form.numberOfUses.data):
         payload["numberOfUses"] = {"type": "Property", "value": form.numberOfUses.data}
@@ -425,6 +512,20 @@ def buildEditPayload(
     if includeLastMaintenanceDate and form.lastMaintenanceDate.data:
         payload["lastMaintenanceDate"] = {"type": "Property", "value": form.lastMaintenanceDate.data.isoformat()}
 
+    if includeOperationalStatus and not isMissingValue(form.operationalStatus.data):
+        payload["operationalStatus"] = {"type": "Property", "value": form.operationalStatus.data}
+
+    for fieldName in additionalLifecycleFieldKeys or []:
+        field = getattr(form, fieldName, None)
+        if not field:
+            continue
+        if field.data is None or field.data == "":
+            continue
+        value = field.data
+        if hasattr(value, "isoformat"):
+            value = value.isoformat()
+        payload[fieldName] = {"type": "Property", "value": value}
+
     return payload
 
 
@@ -438,18 +539,15 @@ def extractPropertyValue(entity, propertyName):
 def normalizeOrionProduct(entity):
     normalized = {
         "id": entity.get("id", ""),
-        # Dynamic fields
         "partNumber": extractPropertyValue(entity, "partNumber"),
         "manufacturingDate": extractPropertyValue(entity, "manufacturingDate"),
         "returnRatio": extractPropertyValue(entity, "returnRatio"),
-        # Lifecycle fields
         "status": extractPropertyValue(entity, "status"),
         "numberOfUses": extractPropertyValue(entity, "numberOfUses"),
         "condition": extractPropertyValue(entity, "condition"),
         "currentLocation": extractPropertyValue(entity, "currentLocation"),
         "lastMaintenanceDate": extractPropertyValue(entity, "lastMaintenanceDate"),
         "lifecycleCarbonFootprint": extractPropertyValue(entity, "lifecycleCarbonFootprint"),
-        # Owner
         "registeredBy": extractPropertyValue(entity, "registeredBy"),
     }
 
@@ -461,6 +559,9 @@ def normalizeOrionProduct(entity):
 
     for serviceFieldName in SERVICE_FIELD_LABELS.keys():
         normalized[serviceFieldName] = extractPropertyValue(entity, serviceFieldName)
+
+    modelKey, _ = getProductModelByName(normalized.get("modelName"))
+    normalized["instanceId"] = getProductInstanceId(normalized, modelKey)
 
     return normalized
 
@@ -485,10 +586,12 @@ def isValidProductEntity(entity):
     if not modelConfig:
         return False
 
-    requiredFields = [
-        "partNumber",
-        "manufacturingDate",
-    ]
+    idField = getModelIdField(modelKey)
+    dynamicFields = getModelDynamicFields(modelKey)
+    requiredFields = [idField]
+
+    if "manufacturingDate" in dynamicFields:
+        requiredFields.append("manufacturingDate")
 
     defaultRequiredFixedFields = [
         "modelName",
@@ -502,12 +605,16 @@ def isValidProductEntity(entity):
         "repairability",
     ]
 
-    requiredFields.extend(modelConfig.get("requiredFixedFields", defaultRequiredFixedFields))
-
-    lifecycleRequiredDefaults = ["status", "condition", "currentLocation"]
-    requiredFields.extend(lifecycleRequiredDefaults)
+    if "requiredFixedFields" in modelConfig:
+        requiredFields.extend(modelConfig["requiredFixedFields"])
+    else:
+        requiredFields.extend(defaultRequiredFixedFields)
 
     lifecycleDefaults = getLifecycleDefaults(modelKey)
+    for fieldName in ("status", "condition", "currentLocation"):
+        if fieldName in lifecycleDefaults and not isMissingValue(lifecycleDefaults.get(fieldName)):
+            requiredFields.append(fieldName)
+
     if "numberOfUses" in lifecycleDefaults:
         requiredFields.append("numberOfUses")
 
@@ -522,15 +629,24 @@ def isValidProductEntity(entity):
         requiredFields.append("lifecycleCarbonFootprint")
 
     for fieldName, fieldValue in lifecycleDefaults.items():
-        if fieldValue is None:
+        if isMissingValue(fieldValue):
             continue
         if fieldName not in requiredFields:
             requiredFields.append(fieldName)
 
-    requiredFields.extend(modelConfig.get("serviceFields", []))
+    for fieldName in modelConfig.get("serviceFields", []):
+        if fieldName not in requiredFields:
+            requiredFields.append(fieldName)
 
     if modelConfig.get("hasReturnRatio"):
         requiredFields.append("returnRatio")
+
+    # Dynamic registration fields except optional booleans
+    for fieldName in dynamicFields:
+        if fieldName in ("refrigeratedVehicle",):
+            continue
+        if fieldName not in requiredFields:
+            requiredFields.append(fieldName)
 
     for fieldName in requiredFields:
         value = extractPropertyValue(entity, fieldName)
@@ -569,9 +685,13 @@ def searchProducts(modelKey, searchQuery):
 
         if searchTerm:
             searchableFields = [
+                str(item.get("instanceId", "")),
                 str(item.get("partNumber", "")),
+                str(item.get("plateNumber", "")),
+                str(item.get("batchNumber", "")),
                 str(item.get("currentLocation", "")),
                 str(item.get("status", "")),
+                str(item.get("operationalStatus", "")),
                 str(item.get("condition", "")),
                 str(item.get("manufacturerName", "")),
                 str(item.get("description", "")),
@@ -585,13 +705,13 @@ def searchProducts(modelKey, searchQuery):
 
         products.append(item)
 
-    def partNumberSortKey(item):
-        value = str(item.get("partNumber", ""))
+    def instanceSortKey(item):
+        value = str(item.get("instanceId") or item.get("partNumber") or "")
         if value.isdigit():
             return (0, int(value))
         return (1, value.lower())
 
-    products.sort(key=partNumberSortKey)
+    products.sort(key=instanceSortKey)
     return products
 
 

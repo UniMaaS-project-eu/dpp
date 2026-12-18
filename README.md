@@ -45,6 +45,47 @@ Local preview of the OpenAPI file is also possible by opening `docs/index.html` 
 
 > **Note:** This OpenAPI documents the NGSI-LD Product integration surface of the DPP stack. It does not document the Flask HTML UI, Keycloak login flows, Orion subscription administration, or the external blockchain REST API.
 
+## Product models and identifiers
+
+Product definitions live in [`web/product_models.py`](./web/product_models.py). Each model has fixed metadata (manufacturer, durability, etc.), instance fields filled at registration, and lifecycle fields updated later.
+
+### Entity ID pattern
+
+Every NGSI-LD entity uses:
+
+```text
+urn:ngsi-ld:Product:{instanceId}
+```
+
+`instanceId` is **model-specific** (not always `partNumber`):
+
+| Pilot | Model key | Display name | Identifier field (`idField`) | Example entity id |
+| ----- | --------- | ------------ | ---------------------------- | ----------------- |
+| ADIENT | `magnum_optimum` | Magnum optimum | `partNumber` | `urn:ngsi-ld:Product:1114567` |
+| ADIENT | `europallet` | Europallet | `partNumber` | `urn:ngsi-ld:Product:2224567` |
+| ADIENT | `b_container` | B-container | `partNumber` | `urn:ngsi-ld:Product:3334567` |
+| CATONE | `catone_truck` | Truck | `plateNumber` | `urn:ngsi-ld:Product:ABC-1234` |
+| CATONE | `catone_frozen_goods` | Frozen Goods | `batchNumber` | `urn:ngsi-ld:Product:BATCH-2026-001` |
+| AEGEAN | `aegean_commercial_passenger_aircraft_single_aisle` | Commercial Passenger Aircraft - single aisle | `partNumber` | `urn:ngsi-ld:Product:AC-MAAS-01` |
+| ANV | `anv_precast_technical_stairs` | Precast Technical Stairs | `partNumber` | `urn:ngsi-ld:Product:ANV-STAIRS-01` |
+| ANV | `anv_foundation_footing` | Foundation (footing) | `partNumber` | `urn:ngsi-ld:Product:ANV-FOUNDATION-02` |
+| ANV | `anv_precast_parkour_elements` | Precast Parkour Elements | `partNumber` | `urn:ngsi-ld:Product:ANV-PARKOUR-03` |
+
+Default identifier is `partNumber` when a model does not set `idField`.
+
+### Notes by pilot
+
+- **ADIENT:** Magnum / B-container require `returnRatio`; Europallet does not. Lifecycle status values include `manufactured`, `in-use`, `maintenance`, `repaired`, `retired`, `recycled`.
+- **CATONE:** Truck uses operational logistics fields (`operationalStatus`, `gpsLocation`, …). Frozen Goods uses cold-chain fields (`storageCategory`, `warehouseDock`, …).
+- **AEGEAN:** Includes documentation / compliance / operator-facility attributes. Maintenance clocks (flight hours / cycles) are deferred.
+- **ANV:** Stairs uses `dimensions` / `totalCost` / manufacturing CF; Foundation and Parkour use `technicalDocumentationReference` plus lifecycle fields such as `installationDate`, `endOfLifeStatus`, `confidentialityLevel`.
+
+Partner definition documents (source material) are under [`docs/`](./docs/) (`UNIMAAS_*_ProductsDefinition*.docx`).
+
+### Blockchain mirror
+
+Orion-LD stores the full Product entity. The subscription `urn:ngsi-ld:Subscription:Product-Blockchain-Sync` notifies the Fabric REST API (`/unimaas/sync`), which mirrors the passport fields into the UniMaaS chaincode. The web container creates/refreshes that Sync subscription on startup (legacy create/update subscriptions are removed).
+
 ## Deployment
 
 ### Requirements
@@ -88,9 +129,9 @@ Local preview of the OpenAPI file is also possible by opening `docs/index.html` 
     chmod +x ./scripts/init-keycloak.sh
     ./scripts/init-keycloak.sh
     ```
- 5. Create the subscriptions in Orion-LD (use the [Postman collection](./UniMaaS%20-%20DPP.postman_collection.json)) - the Blockchain needs Orion-LD notifications to create/update products.
+ 5. Ensure the blockchain Sync path is available (`API_REST_URL` / `API_*` pointing at the Fabric REST API). On web startup the app registers `Product-Blockchain-Sync` in Orion-LD automatically. You can still inspect/manage subscriptions with the [Postman collection](./UniMaaS%20-%20DPP.postman_collection.json).
  6. Access the DPP frontend at https://localhost:PORT (replace PORT accordingly, by default, 8080) to register and view DPPs.
- 7. Update product information through Orion-LD endpoints (again, you can use the [Postman collection](./UniMaaS%20-%20DPP.postman_collection.json) to it).
+ 7. Update product information through the UI (owner edit) or Orion-LD endpoints (Postman collection includes create/update examples per pilot).
 
 ### Automation scripts
 
@@ -151,6 +192,7 @@ The following environment variables are used to configure the Digital Product Pa
 | `KEYCLOAK_PUBLIC_HOSTNAME` | Hostname to access Keycloak externally | `localhost`      |
 | `KEYCLOAK_INTERNAL_PORT`   | Internal container port                | `8443`           |
 | `KEYCLOAK_EXTERNAL_PORT`   | Exposed port on host                   | `8444`           |
+| `KEYCLOAK_PUBLIC_URL`      | Public Keycloak base URL for OIDC redirects (required by the web app). Locally include the exposed port; behind a reverse proxy use the public host only | `https://localhost:8443` |
 | `KEYCLOAK_ADMIN`           | Admin username                         | `admin`          |
 | `KEYCLOAK_ADMIN_PASSWORD`  | Admin password                         | `admin`          |
 | `KEYCLOAK_CLIENT_ID`       | OAuth2 client ID                       | `unimaas`        |
@@ -187,18 +229,22 @@ The following environment variables are used to configure the Digital Product Pa
 
 ### 2. Registering a new product
 
-- Navigate to the product registration page in the frontend.  
-- Fill in the required product information fields.  
-- Submit the form to create a new Digital Product Passport entry.
+- Navigate to **Register product** and select a product model (ADIENT / CATONE / AEGEAN / ANV).
+- Fixed model fields are shown read-only; fill the instance fields for that model.
+- The unique identifier depends on the model (`partNumber`, `plateNumber`, or `batchNumber` — see [Product models and identifiers](#product-models-and-identifiers)).
+- On submit, the passport is stored in Orion-LD and synced to blockchain via the Sync subscription.
 
 ### 3. Querying product information
 
-- Use the search interface to retrieve product details by its attributes.
+- Use the search interface to filter by model and free text (id, location, status, etc.).
+- Open a result to see fixed, instance, and lifecycle attributes.
+- Blockchain queries are available through the Fabric REST API (`/unimaas/query?characteristic=…&searchTerm=…`), e.g. `partNumber`, `plateNumber`, `batchNumber`, or `ID`.
 
-### 4. Updating product attributes (WIP)
+### 4. Updating product attributes
 
-**WARNING:** *Currently, product updates via FIWARE Orion-LD broker are a work in progress. Be cautious when updating product data through the broker, as it is not fully secured yet.*
-- Import the provided Postman collection to interact with the Orion-LD endpoints and manage subscriptions and entities.
+- In the UI, the user who registered a product can edit its lifecycle fields.
+- Updates can also be sent as NGSI-LD `PATCH …/attrs` (see Postman / OpenAPI). Watched attributes trigger a blockchain Sync.
+- Prefer authenticated UI updates for day-to-day use; treat direct broker patches as an integration/testing path.
 
 ## Troubleshooting
 

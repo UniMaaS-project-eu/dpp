@@ -7,7 +7,7 @@
             <fieldset class="form-group">
                 <legend class="border-bottom mb-4">
                     <i class="fas fa-edit" style="margin-right: 7px;"></i>
-                    <span>Edit {{ product.modelName }} · #{{ product.partNumber }}</span>
+                    <span>Edit {{ product.modelName }} · #{{ instanceId }}</span>
                 </legend>
 
                 <!-- Fixed fields (read-only) -->
@@ -34,7 +34,9 @@
                 <h5 class="mt-4 mb-3 section-title"><i class="fas fa-recycle"></i> Lifecycle Fields</h5>
                 <p class="text-muted small mb-3">Update the lifecycle details of this product.</p>
 
+                {% if showStatus or showCondition %}
                 <div class="row">
+                    {% if showStatus %}
                     <div class="col-md-6">
                         <div class="form-group">
                             {{ form.status.label(class="form-control-label") }}
@@ -48,6 +50,8 @@
                             {% endif %}
                         </div>
                     </div>
+                    {% endif %}
+                    {% if showCondition %}
                     <div class="col-md-6">
                         <div class="form-group">
                             {{ form.condition.label(class="form-control-label") }}
@@ -61,8 +65,11 @@
                             {% endif %}
                         </div>
                     </div>
+                    {% endif %}
                 </div>
+                {% endif %}
 
+                {% if showNumberOfUses or showCurrentLocation %}
                 <div class="row">
                     {% if showNumberOfUses %}
                     <div class="col-md-6">
@@ -79,6 +86,7 @@
                         </div>
                     </div>
                     {% endif %}
+                    {% if showCurrentLocation %}
                     <div class="{% if showNumberOfUses %}col-md-6{% else %}col-md-12{% endif %}">
                         <div class="form-group">
                             {{ form.currentLocation.label(class="form-control-label") }}
@@ -92,8 +100,11 @@
                             {% endif %}
                         </div>
                     </div>
+                    {% endif %}
                 </div>
+                {% endif %}
 
+                {% if showLastMaintenanceDate or showLifecycleCarbonFootprint %}
                 <div class="row">
                     {% if showLastMaintenanceDate %}
                     <div class="{% if showLifecycleCarbonFootprint %}col-md-6{% else %}col-md-12{% endif %}">
@@ -127,10 +138,62 @@
                     </div>
                     {% endif %}
                 </div>
+                {% endif %}
+
+                {% if showOperationalStatus %}
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            {{ form.operationalStatus.label(class="form-control-label") }}
+                            {% if form.operationalStatus.errors %}
+                                {{ form.operationalStatus(class="form-control form-control-lg is-invalid") }}
+                                <div class="invalid-feedback">
+                                    {% for error in form.operationalStatus.errors %}<span>{{ error }}</span>{% endfor %}
+                                </div>
+                            {% else %}
+                                {{ form.operationalStatus(class="form-control form-control-lg") }}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if additionalLifecycleFields %}
+                <div class="row">
+                    {% for fieldMeta in additionalLifecycleFields %}
+                    {% set field = form[fieldMeta.key] %}
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            {{ field.label(class="form-control-label") }}
+                            {% if fieldMeta.key == "installationDate" %}
+                                {% if field.errors %}
+                                    {{ field(class="form-control form-control-lg is-invalid", type="date") }}
+                                    <div class="invalid-feedback">
+                                        {% for error in field.errors %}<span>{{ error }}</span>{% endfor %}
+                                    </div>
+                                {% else %}
+                                    {{ field(class="form-control form-control-lg", type="date") }}
+                                {% endif %}
+                                <small class="form-text text-muted">Leave empty until installed</small>
+                            {% else %}
+                                {% if field.errors %}
+                                    {{ field(class="form-control form-control-lg is-invalid") }}
+                                    <div class="invalid-feedback">
+                                        {% for error in field.errors %}<span>{{ error }}</span>{% endfor %}
+                                    </div>
+                                {% else %}
+                                    {{ field(class="form-control form-control-lg") }}
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
 
             </fieldset>
             <div class="form-group d-flex justify-content-between">
-                <a href="{{ url_for('product.productDetail', partNumber=product.partNumber) }}" class="btn btn-outline-secondary">
+                <a href="{{ url_for('product.productDetail', partNumber=instanceId) }}" class="btn btn-outline-secondary">
                     <i class="fas fa-arrow-left"></i> Cancel
                 </a>
                 {{ form.submit(class="btn btn-unimaas") }}

@@ -37,77 +37,84 @@
                 <p class="text-muted small mb-3">Fill in the specific details for this product unit.</p>
 
                 <div class="row">
+                    {% for fieldMeta in dynamicFieldMetadata %}
+                    {% set field = form[fieldMeta.key] %}
                     <div class="col-md-6">
+                        {% if fieldMeta.inputType == "boolean" %}
+                        <div class="form-group pt-2">
+                            <div class="form-check">
+                                {% if field.errors %}
+                                    {{ field(class="form-check-input is-invalid") }}
+                                {% else %}
+                                    {{ field(class="form-check-input") }}
+                                {% endif %}
+                                {{ field.label(class="form-check-label") }}
+                            </div>
+                            {% if field.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in field.errors %}
+                                        <span>{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">
+                                {{ fieldMeta.description }}{% if fieldMeta.unit %} ({{ fieldMeta.unit }}){% endif %}
+                            </small>
+                        </div>
+                        {% elif fieldMeta.inputType == "date" %}
                         <div class="form-group">
-                            {{ form.partNumber.label(class="form-control-label") }}
-                            {% if form.partNumber.errors %}
-                                {{ form.partNumber(class="form-control form-control-lg is-invalid", placeholder="e.g. WH-MAN-01") }}
+                            {{ field.label(class="form-control-label") }}
+                            {% if field.errors %}
+                                {{ field(class="form-control form-control-lg is-invalid", type="date") }}
                                 <div class="invalid-feedback">
-                                    {% for error in form.partNumber.errors %}
+                                    {% for error in field.errors %}
                                         <span>{{ error }}</span>
                                     {% endfor %}
                                 </div>
                             {% else %}
-                                {{ form.partNumber(class="form-control form-control-lg", placeholder="e.g. WH-MAN-01") }}
+                                {{ field(class="form-control form-control-lg", type="date") }}
                             {% endif %}
-                            <small class="form-text text-muted">Unique identifier (letters, numbers, hyphen or underscore)</small>
+                            <small class="form-text text-muted">
+                                {{ fieldMeta.description }}{% if fieldMeta.unit %} ({{ fieldMeta.unit }}){% endif %}
+                            </small>
                         </div>
-                    </div>
-                    <div class="col-md-6">
+                        {% elif fieldMeta.inputType == "select" %}
                         <div class="form-group">
-                            {{ form.manufacturingDate.label(class="form-control-label") }}
-                            {% if form.manufacturingDate.errors %}
-                                {{ form.manufacturingDate(class="form-control form-control-lg is-invalid", type="date") }}
+                            {{ field.label(class="form-control-label") }}
+                            {% if field.errors %}
+                                {{ field(class="form-control form-control-lg is-invalid") }}
                                 <div class="invalid-feedback">
-                                    {% for error in form.manufacturingDate.errors %}
+                                    {% for error in field.errors %}
                                         <span>{{ error }}</span>
                                     {% endfor %}
                                 </div>
                             {% else %}
-                                {{ form.manufacturingDate(class="form-control form-control-lg", type="date") }}
+                                {{ field(class="form-control form-control-lg") }}
                             {% endif %}
-                            <small class="form-text text-muted">ISO 8601 format (YYYY-MM-DD)</small>
+                            <small class="form-text text-muted">
+                                {{ fieldMeta.description }}{% if fieldMeta.unit %} ({{ fieldMeta.unit }}){% endif %}
+                            </small>
                         </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    {% if hasReturnRatio %}
-                    <div class="col-md-6">
+                        {% else %}
                         <div class="form-group">
-                            {{ form.returnRatio.label(class="form-control-label") }}
-                            {% if form.returnRatio.errors %}
-                                {{ form.returnRatio(class="form-control form-control-lg is-invalid", placeholder="e.g. 3") }}
+                            {{ field.label(class="form-control-label") }}
+                            {% if field.errors %}
+                                {{ field(class="form-control form-control-lg is-invalid") }}
                                 <div class="invalid-feedback">
-                                    {% for error in form.returnRatio.errors %}
+                                    {% for error in field.errors %}
                                         <span>{{ error }}</span>
                                     {% endfor %}
                                 </div>
                             {% else %}
-                                {{ form.returnRatio(class="form-control form-control-lg", placeholder="e.g. 3") }}
+                                {{ field(class="form-control form-control-lg") }}
                             {% endif %}
-                            <small class="form-text text-muted">Number of foldable containers that fit inside another (1–10)</small>
+                            <small class="form-text text-muted">
+                                {{ fieldMeta.description }}{% if fieldMeta.unit %} ({{ fieldMeta.unit }}){% endif %}
+                            </small>
                         </div>
+                        {% endif %}
                     </div>
-                    {% endif %}
-                    {% if showCurrentLocation %}
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            {{ form.currentLocation.label(class="form-control-label") }}
-                            {% if form.currentLocation.errors %}
-                                {{ form.currentLocation(class="form-control form-control-lg is-invalid", placeholder="e.g. Plant Valencia") }}
-                                <div class="invalid-feedback">
-                                    {% for error in form.currentLocation.errors %}
-                                        <span>{{ error }}</span>
-                                    {% endfor %}
-                                </div>
-                            {% else %}
-                                {{ form.currentLocation(class="form-control form-control-lg", placeholder="e.g. Plant Valencia") }}
-                            {% endif %}
-                            <small class="form-text text-muted">Current facility or warehouse location</small>
-                        </div>
-                    </div>
-                    {% endif %}
+                    {% endfor %}
                 </div>
 
                 {% if serviceFieldMetadata %}
@@ -188,24 +195,28 @@
                 <p class="text-muted small mb-3">These fields will be automatically set when the product is registered.</p>
                 
                 <div class="fixed-fields-container mb-4">
+                    {% if lifecycleDefaults.get('status') %}
                     <div class="row mb-2">
                         <div class="col-md-4"><strong class="fixed-field-label">Status</strong></div>
                         <div class="col-md-8"><span class="badge badge-success">{{ lifecycleDefaults.get('status') }}</span></div>
                     </div>
+                    {% endif %}
                     {% if showNumberOfUses %}
                     <div class="row mb-2">
                         <div class="col-md-4"><strong class="fixed-field-label">Number of Uses</strong></div>
                         <div class="col-md-8"><span class="fixed-field-value">{{ lifecycleDefaults.get('numberOfUses', 0) }}</span></div>
                     </div>
                     {% endif %}
+                    {% if lifecycleDefaults.get('condition') %}
                     <div class="row mb-2">
                         <div class="col-md-4"><strong class="fixed-field-label">Condition</strong></div>
                         <div class="col-md-8"><span class="badge badge-info">{{ lifecycleDefaults.get('condition') }}</span></div>
                     </div>
-                    {% if lifecycleDefaults.get('currentLocation') %}
+                    {% endif %}
+                    {% if 'currentLocation' in lifecycleDefaults %}
                     <div class="row mb-2">
                         <div class="col-md-4"><strong class="fixed-field-label">Current Location</strong></div>
-                        <div class="col-md-8"><span class="fixed-field-value">{{ lifecycleDefaults.get('currentLocation') }}</span></div>
+                        <div class="col-md-8"><span class="fixed-field-value">{{ lifecycleDefaults.get('currentLocation') if lifecycleDefaults.get('currentLocation') else "N/A" }}</span></div>
                     </div>
                     {% endif %}
                     {% if showLastMaintenanceDate %}
@@ -241,7 +252,7 @@
                         <div class="col-md-4"><strong class="fixed-field-label">{{ fieldMeta.label }}</strong></div>
                         <div class="col-md-8">
                             <span class="fixed-field-value text-muted">
-                                {{ lifecycleDefaults.get(fieldMeta.key) if lifecycleDefaults.get(fieldMeta.key) else "N/A" }}
+                                {{ lifecycleDefaults.get(fieldMeta.key) if lifecycleDefaults.get(fieldMeta.key) not in [None, ""] else "N/A" }}
                             </span>
                         </div>
                     </div>

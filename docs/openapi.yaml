@@ -119,6 +119,226 @@ paths:
                   registeredBy:
                     type: Property
                     value: demo@test.com
+              catoneTruck:
+                summary: CATONE Truck example
+                value:
+                  "@context":
+                    - https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld
+                  id: urn:ngsi-ld:Product:ABC-1234
+                  type: Product
+                  modelName:
+                    type: Property
+                    value: Truck
+                  description:
+                    type: Property
+                    value: Logistics truck for pallet transport and delivery operations
+                  usePurpose:
+                    type: Property
+                    value: Transport goods between warehouses, docks and destinations
+                  manufacturerName:
+                    type: Property
+                    value: Catone Logistica Srl
+                  plateNumber:
+                    type: Property
+                    value: ABC-1234
+                  maximumPalletCapacity:
+                    type: Property
+                    value: 33
+                  refrigeratedVehicle:
+                    type: Property
+                    value: true
+                  driverId:
+                    type: Property
+                    value: DRV-001
+                  orderId:
+                    type: Property
+                    value: ORD-9001
+                  destination:
+                    type: Property
+                    value: Warehouse Milano
+                  operationalStatus:
+                    type: Property
+                    value: assigned
+                  averageSpeed:
+                    type: Property
+                    value: 0
+                  remainingDistance:
+                    type: Property
+                    value: 0
+                  currentLoad:
+                    type: Property
+                    value: 0
+              catoneFrozenGoods:
+                summary: CATONE Frozen Goods example
+                value:
+                  "@context":
+                    - https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld
+                  id: urn:ngsi-ld:Product:BATCH-2026-001
+                  type: Product
+                  modelName:
+                    type: Property
+                    value: Frozen Goods
+                  description:
+                    type: Property
+                    value: Perishable goods batch managed in cold-chain logistics
+                  usePurpose:
+                    type: Property
+                    value: Track storage and delivery of refrigerated or frozen products
+                  manufacturerName:
+                    type: Property
+                    value: Catone Logistica Srl
+                  batchNumber:
+                    type: Property
+                    value: BATCH-2026-001
+                  expirationDate:
+                    type: Property
+                    value: "2026-12-31"
+                  productType:
+                    type: Property
+                    value: frozen food
+                  provider:
+                    type: Property
+                    value: Provider-A
+                  storageCategory:
+                    type: Property
+                    value: frozen
+                  storageRequirements:
+                    type: Property
+                    value: "-18C to -22C"
+                  status:
+                    type: Property
+                    value: stored
+              anvStairs:
+                summary: ANV Precast Technical Stairs example
+                value:
+                  "@context":
+                    - https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld
+                  id: urn:ngsi-ld:Product:ANV-STAIRS-01
+                  type: Product
+                  modelName:
+                    type: Property
+                    value: Precast Technical Stairs
+                  description:
+                    type: Property
+                    value: Precast vertical communication element
+                  usePurpose:
+                    type: Property
+                    value: Reduce construction time
+                  manufacturerName:
+                    type: Property
+                    value: ANV / PIAP
+                  material:
+                    type: Property
+                    value: 3D printing concrete
+                  durabilityMinYears:
+                    type: Property
+                    value: 50
+                  durabilityMaxYears:
+                    type: Property
+                    value: 75
+                  repairability:
+                    type: Property
+                    value: 3
+                  partNumber:
+                    type: Property
+                    value: ANV-STAIRS-01
+                  manufacturingDate:
+                    type: Property
+                    value: "2026-01-01"
+                  dimensions:
+                    type: Property
+                    value: 2.1x0.35x0.8 m
+                  totalCost:
+                    type: Property
+                    value: 1157.0
+                    unitCode: EUR
+                  manufacturingCarbonFootprint:
+                    type: Property
+                    value: 167.1
+                    unitCode: KGM
+                  status:
+                    type: Property
+                    value: manufactured
+                  condition:
+                    type: Property
+                    value: new
+                  currentLocation:
+                    type: Property
+                    value: construction_site
+                  lifecycleCarbonFootprint:
+                    type: Property
+                    value: 167.1
+                    unitCode: KGM
+              aegeanAircraft:
+                summary: AEGEAN Commercial Passenger Aircraft example
+                value:
+                  "@context":
+                    - https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld
+                  id: urn:ngsi-ld:Product:AC-MAAS-01
+                  type: Product
+                  modelName:
+                    type: Property
+                    value: Commercial Passenger Aircraft - single aisle
+                  description:
+                    type: Property
+                    value: Commercial aircraft for short/medium haul
+                  usePurpose:
+                    type: Property
+                    value: Passenger air transport
+                  manufacturerName:
+                    type: Property
+                    value: Restricted
+                  manufacturerAddress:
+                    type: Property
+                    value: Restricted
+                  taricCode:
+                    type: Property
+                    value: N/A
+                  durabilityMinYears:
+                    type: Property
+                    value: 25
+                  durabilityMaxYears:
+                    type: Property
+                    value: 30
+                  repairability:
+                    type: Property
+                    value: Internal maintenance score
+                  operatorName:
+                    type: Property
+                    value: AEGEAN Airlines
+                  partNumber:
+                    type: Property
+                    value: AC-MAAS-01
+                  manufacturingDate:
+                    type: Property
+                    value: "2020-01-01"
+                  maintenanceProgramReference:
+                    type: Property
+                    value: MP-AEGEAN-A320
+                  averageCheckInterval:
+                    type: Property
+                    value: 500
+                  documentIssueDate:
+                    type: Property
+                    value: "2026-01-01"
+                  revisionNumber:
+                    type: Property
+                    value: 1
+                  paperSafetyInfo:
+                    type: Property
+                    value: true
+                  status:
+                    type: Property
+                    value: in-use
+                  numberOfUses:
+                    type: Property
+                    value: 0
+                  condition:
+                    type: Property
+                    value: good
+                  currentLocation:
+                    type: Property
+                    value: ATH Airport
           application/json:
             schema:
               $ref: "#/components/schemas/ProductEntity"
@@ -355,6 +575,10 @@ components:
             - https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld
         id:
           type: string
+          description: |
+            Entity id. Pattern `urn:ngsi-ld:Product:{instanceId}` where
+            `instanceId` is `partNumber`, `plateNumber` or `batchNumber`
+            depending on the product model.
           example: urn:ngsi-ld:Product:1000001
         type:
           type: string
@@ -385,6 +609,95 @@ components:
         manufacturingDate:
           $ref: "#/components/schemas/NgsiLdProperty"
         returnRatio:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        # CATONE Truck
+        plateNumber:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        maximumPalletCapacity:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        refrigeratedVehicle:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        driverId:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        orderId:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        destination:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        operationalStatus:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        gpsLocation:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        averageSpeed:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        remainingDistance:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        currentLoad:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        # CATONE Frozen Goods
+        productType:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        provider:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        storageCategory:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        storageRequirements:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        batchNumber:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        expirationDate:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        warehouseDock:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        storageCell:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        # ANV
+        material:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        conformityStandards:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        customizationLevel:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        dimensions:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        totalCost:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        technicalDocumentationReference:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        installationDate:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        endOfLifeStatus:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        confidentialityLevel:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        maintenanceProgramReference:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        averageCheckInterval:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        documentIssueDate:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        revisionNumber:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        paperSafetyInfo:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        maintenanceInstructionsURL:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        endOfLifeInstructionsURL:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        technicalDocumentationURL:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        certificatesURL:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        userManualURL:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        documentOwner:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        manufacturerId:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        operatorName:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        facilityIds:
+          $ref: "#/components/schemas/NgsiLdProperty"
+        facilityType:
           $ref: "#/components/schemas/NgsiLdProperty"
         status:
           $ref: "#/components/schemas/NgsiLdProperty"
