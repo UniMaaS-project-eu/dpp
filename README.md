@@ -82,6 +82,24 @@ Default identifier is `partNumber` when a model does not set `idField`.
 
 Partner definition documents (source material) are under [`docs/`](./docs/) (`UNIMAAS_*_ProductsDefinition*.docx`).
 
+### Access roles (Keycloak)
+
+Realm roles control registration and edit scope in the UI:
+
+| Role | Access |
+| ---- | ------ |
+| `admin` / `dpp_admin` | All models; can run **Clean legacy** |
+| `adient` | Magnum optimum, Europallet, B-container |
+| `catone` | Truck, Frozen Goods |
+| `aegean` | Commercial Passenger Aircraft |
+| `anv` | Stairs, Foundation, Parkour |
+
+- A user can hold several pilot roles.
+- Product owners can always edit products they registered (`registeredBy`).
+- Pilot role holders can also edit products of their pilot.
+- `./scripts/init-keycloak.sh` creates these roles and can assign full admin access to the demo user.
+- Legacy role `testRole1` still grants full model access for older local setups.
+
 ### Blockchain mirror
 
 Orion-LD stores the full Product entity. The subscription `urn:ngsi-ld:Subscription:Product-Blockchain-Sync` notifies the Fabric REST API (`/unimaas/sync`), which mirrors the passport fields into the UniMaaS chaincode. The web container creates/refreshes that Sync subscription on startup (legacy create/update subscriptions are removed).
@@ -229,10 +247,10 @@ The following environment variables are used to configure the Digital Product Pa
 
 ### 2. Registering a new product
 
-- Navigate to **Register product** and select a product model (ADIENT / CATONE / AEGEAN / ANV).
+- Navigate to **Register product** and select a product model (grouped by pilot: ADIENT / CATONE / AEGEAN / ANV). Only models allowed by your Keycloak roles are listed.
 - Fixed model fields are shown read-only; fill the instance fields for that model.
 - The unique identifier depends on the model (`partNumber`, `plateNumber`, or `batchNumber` — see [Product models and identifiers](#product-models-and-identifiers)).
-- On submit, the passport is stored in Orion-LD and synced to blockchain via the Sync subscription.
+- On submit, the passport is stored in Orion-LD, synced to blockchain, and you are redirected to the product detail page.
 
 ### 3. Querying product information
 

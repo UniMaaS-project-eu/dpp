@@ -158,10 +158,121 @@ def fillInData(form, productModel, modelKey=None, userEmail=None):
 
     return data
 
-def canRegisterProduct(userinfo, rolesToCheck):
-    userRoles = userinfo.get("roles", [])
+ADMIN_ROLES = ("admin", "dpp_admin")
+# Legacy local role that still grants full register access across pilots
+LEGACY_FULL_ACCESS_ROLES = ("testRole1",)
+PILOT_ROLES = ("adient", "catone", "aegean", "anv")
+DEMO_FULL_ACCESS_EMAILS = ("demo@test.com",)
+
+
+def getUserRoles(userinfo):
+    return list(userinfo.get("roles") or [])
+
+
+def isAdminUser(userinfo):
+    userRoles = set(getUserRoles(userinfo))
     userEmail = (userinfo.get("email") or "").strip().lower()
-    return any(role in userRoles for role in rolesToCheck) or userEmail == "demo@test.com"
+    return bool(userRoles.intersection(ADMIN_ROLES)) or userEmail in DEMO_FULL_ACCESS_EMAILS
+
+
+def hasFullModelAccess(userinfo):
+    """Admin, demo, or legacy testRole1 can register/edit any pilot model."""
+    userRoles = set(getUserRoles(userinfo))
+    return isAdminUser(userinfo) or bool(userRoles.intersection(LEGACY_FULL_ACCESS_ROLES))
+
+
+def getAllowedPilotRoles(userinfo):
+    if hasFullModelAccess(userinfo):
+        return set(PILOT_ROLES)
+    return set(getUserRoles(userinfo)).intersection(PILOT_ROLES)
+
+
+def getAllowedModelKeys(userinfo):
+    from product_models import PRODUCT_MODELS, getModelPilotRole
+
+    if hasFullModelAccess(userinfo):
+        return set(PRODUCT_MODELS.keys())
+
+    allowedPilots = getAllowedPilotRoles(userinfo)
+    return {
+        key for key in PRODUCT_MODELS.keys()
+        if getModelPilotRole(key) in allowedPilots
+    }
+
+
+def canRegisterProduct(userinfo, rolesToCheck=None):
+    """True if the user may open product registration (any allowed model)."""
+    if rolesToCheck:
+        # Backward-compatible call sites that pass an explicit role list
+        userRoles = getUserRoles(userinfo)
+        userEmail = (userinfo.get("email") or "").strip().lower()
+        if userEmail in DEMO_FULL_ACCESS_EMAILS:
+            return True
+        return any(role in userRoles for role in rolesToCheck)
+
+    return bool(getAllowedModelKeys(userinfo))
+
+
+def canRegisterModel(userinfo, modelKey):
+    return modelKey in getAllowedModelKeys(userinfo)
+
+
+def canCleanupLegacy(userinfo):
+    return isAdminUser(userinfo)
+
+
+def canEditProduct(userinfo, product, modelKey=None):
+    """Owner, admin/demo, or matching pilot role may edit lifecycle fields."""
+    if not userinfo:
+        return False
+
+    if hasFullModelAccess(userinfo):
+        return True
+
+    userEmail = (userinfo.get("email") or "").strip().lower()
+    productOwner = (product.get("registeredBy") or "").strip().lower()
+    if userEmail and productOwner and userEmail == productOwner:
+        return True
+
+    if modelKey and canRegisterModel(userinfo, modelKey):
+        return True
+
+    return False
+
+
+def getBlockchainSyncStatus(idField, instanceId):
+    """
+    Check whether a product instance is mirrored on the Fabric REST API.
+    Returns dict: state in synced|pending|error|unavailable|unknown
+    """
+    characteristic = (idField or "partNumber").strip() or "partNumber"
+    searchTerm = str(instanceId or "").strip()
+    if not searchTerm:
+        return {"state": "unknown", "httpStatus": None, "detail": "Missing identifier"}
+
+    if not config.apiRestURL:
+        return {"state": "unavailable", "httpStatus": None, "detail": "API_REST_URL not configured"}
+
+    url = f"{config.apiRestURL.rstrip('/')}/unimaas/query"
+    try:
+        response = httpSession.get(
+            url,
+            params={"characteristic": characteristic, "searchTerm": searchTerm},
+            timeout=5,
+            verify=False,
+        )
+        if response.status_code == 200:
+            return {"state": "synced", "httpStatus": 200, "detail": "Found on blockchain"}
+        if response.status_code == 404:
+            return {"state": "pending", "httpStatus": 404, "detail": "Not found yet on blockchain"}
+        return {
+            "state": "error",
+            "httpStatus": response.status_code,
+            "detail": (response.text or "")[:200],
+        }
+    except requests.exceptions.RequestException as exc:
+        logger.warning(f"Blockchain sync check failed for {characteristic}={searchTerm}: {exc}")
+        return {"state": "unavailable", "httpStatus": None, "detail": str(exc)}
 
 def createSubscription(subscriptionData):
     """

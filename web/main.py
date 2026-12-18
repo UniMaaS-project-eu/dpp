@@ -47,7 +47,15 @@ app.config["SESSION_PERMANENT"] = False
 app.config["SESSION_USE_SIGNER"] = True
 app.config["SESSION_FILE_DIR"] = "./flask_session"  # Directory to store session files
 app.config["PREFERRED_URL_SCHEME"] = "https" if config.useSSL else "http"
-app.jinja_env.globals.update(canRegisterProduct=utils.canRegisterProduct)
+import i18n as i18n_mod
+
+app.jinja_env.globals.update(
+    canRegisterProduct=utils.canRegisterProduct,
+    canCleanupLegacy=utils.canCleanupLegacy,
+    isAdminUser=utils.isAdminUser,
+    _=i18n_mod.translate,
+    get_locale=i18n_mod.get_locale,
+)
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 sslContext = (

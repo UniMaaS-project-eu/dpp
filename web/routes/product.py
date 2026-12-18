@@ -1,13 +1,24 @@
 from flask import Blueprint, render_template, session, flash, redirect, url_for, request
-from utils import fillInData, httpSession, canRegisterProduct
+from utils import (
+    fillInData,
+    httpSession,
+    canRegisterProduct,
+    canRegisterModel,
+    canCleanupLegacy,
+    canEditProduct,
+    getAllowedModelKeys,
+    getBlockchainSyncStatus,
+)
 from product_models import (
     getProductModel,
     FIXED_FIELD_LABELS,
     PRODUCT_MODELS,
-    getModelChoices,
+    getGroupedModelChoices,
     getModelDynamicFields,
     getModelServiceFields,
     getModelIdField,
+    getModelIdFieldLabel,
+    getModelPilot,
     SERVICE_FIELD_LABELS,
     SERVICE_FIELD_UNITS,
     SERVICE_FIELD_DESCRIPTIONS,
@@ -16,6 +27,8 @@ from product_models import (
     LIFECYCLE_FIELD_LABELS,
     getLifecycleDefaults,
 )
+
+SEARCH_PAGE_SIZE = 20
 import config
 import forms
 import logging
@@ -119,23 +132,32 @@ def getProductInstanceId(product, modelKey=None):
 def registerProduct():
     """Step 1: Select a Product Model."""
     userinfo = session.get("userinfo", {})
+    allowedModelKeys = getAllowedModelKeys(userinfo)
 
-    if not canRegisterProduct(userinfo, ['testRole1', 'admin']):
+    if not canRegisterProduct(userinfo):
         flash('You must have permissions to access this function.', 'warning')
         return redirect(url_for('general.home'))
 
-    form = forms.SelectModelForm()
+    form = forms.SelectModelForm(allowedModelKeys=allowedModelKeys)
 
     if form.validate_on_submit():
         modelKey = form.modelKey.data
+        if not canRegisterModel(userinfo, modelKey):
+            flash('You are not allowed to register products for this pilot.', 'danger')
+            return redirect(url_for('product.registerProduct'))
         return redirect(url_for('product.registerProductInstance', modelKey=modelKey))
+
+    visibleModels = {
+        key: model for key, model in PRODUCT_MODELS.items()
+        if key in allowedModelKeys
+    }
 
     return render_template(
         'select_model.html',
         title='Register product',
         form=form,
         userinfo=userinfo,
-        productModels=PRODUCT_MODELS,
+        productModels=visibleModels,
     )
 
 
@@ -144,13 +166,17 @@ def registerProductInstance(modelKey):
     """Step 2: Fill in dynamic fields for the selected Product Model."""
     userinfo = session.get("userinfo", {})
 
-    if not canRegisterProduct(userinfo, ['testRole1', 'admin']):
+    if not canRegisterProduct(userinfo):
         flash('You must have permissions to access this function.', 'warning')
         return redirect(url_for('general.home'))
 
     productModel = getProductModel(modelKey)
     if not productModel:
         flash('Invalid product model selected.', 'danger')
+        return redirect(url_for('product.registerProduct'))
+
+    if not canRegisterModel(userinfo, modelKey):
+        flash('You are not allowed to register products for this pilot.', 'danger')
         return redirect(url_for('product.registerProduct'))
 
     form = forms.RegisterProductForm()
@@ -200,8 +226,16 @@ def registerProductInstance(modelKey):
                 try:
                     response = httpSession.post(orionURL, json=data, headers=headers)
                     if response.status_code in [201, 204]:
-                        flash('Product successfully registered in the system.', 'success')
-                        return redirect(url_for('general.home'))
+                        instanceId = str(getattr(form, idField).data).strip()
+                        idLabel = getModelIdFieldLabel(modelKey)
+                        flash(
+                            (
+                                f'Product saved in Orion-LD ({idLabel}: {instanceId}). '
+                                f'Blockchain storage runs asynchronously — check Persistence on the detail page.'
+                            ),
+                            'success',
+                        )
+                        return redirect(url_for('product.productDetail', partNumber=instanceId))
                     else:
                         flash(f'Error registering product in Orion-LD: {response.status_code} - {response.text}', 'danger')
                 except requests.exceptions.RequestException as e:
@@ -233,45 +267,70 @@ def search():
     selectedModelKey = ""
     warningMsg = ""
     cleanupSummary = None
+    page = 1
+    totalCount = 0
+    totalPages = 1
 
     userinfo = session.get("userinfo", {})
-    modelChoices = getModelChoices()
+    modelChoicesGrouped = getGroupedModelChoices()
+    canCleanup = canCleanupLegacy(userinfo)
 
     if request.method == 'POST':
         action = (request.form.get('action') or 'search').strip().lower()
         searchQuery = (request.form.get('search') or '').strip()
         selectedModelKey = (request.form.get('modelKey') or '').strip()
+        try:
+            page = max(1, int(request.form.get('page') or 1))
+        except (TypeError, ValueError):
+            page = 1
 
         if action == 'cleanup':
-            cleanupSummary = cleanupLegacyEntities()
-            if cleanupSummary["errors"] == 0:
-                flash(
-                    (
-                        f"Legacy cleanup completed. "
-                        f"Deleted {cleanupSummary['deleted_assets']} Asset entities and "
-                        f"{cleanupSummary['deleted_invalid_products']} invalid Product entities."
-                    ),
-                    'success'
-                )
+            if not canCleanup:
+                flash('Only administrators can run legacy cleanup.', 'danger')
             else:
-                flash(
-                    (
-                        f"Cleanup completed with {cleanupSummary['errors']} errors. "
-                        f"Deleted {cleanupSummary['deleted_assets']} Asset entities and "
-                        f"{cleanupSummary['deleted_invalid_products']} invalid Product entities."
-                    ),
-                    'warning'
-                )
-
-        if selectedModelKey and not getProductModel(selectedModelKey):
-            warningMsg = "You must select a valid Product Model"
-            itemsSearch = []
-        else:
-            itemsSearch = searchProducts(selectedModelKey, searchQuery)
-            if config.debug:
-                logger.info(f"Products search: {itemsSearch}")
+                cleanupSummary = cleanupLegacyEntities()
+                if cleanupSummary["errors"] == 0:
+                    flash(
+                        (
+                            f"Legacy cleanup completed. "
+                            f"Deleted {cleanupSummary['deleted_assets']} Asset entities and "
+                            f"{cleanupSummary['deleted_invalid_products']} invalid Product entities."
+                        ),
+                        'success'
+                    )
+                else:
+                    flash(
+                        (
+                            f"Cleanup completed with {cleanupSummary['errors']} errors. "
+                            f"Deleted {cleanupSummary['deleted_assets']} Asset entities and "
+                            f"{cleanupSummary['deleted_invalid_products']} invalid Product entities."
+                        ),
+                        'warning'
+                    )
+            page = 1
+        elif action == 'search':
+            page = 1
     else:
-        itemsSearch = searchProducts(selectedModelKey, searchQuery)
+        searchQuery = (request.args.get('search') or '').strip()
+        selectedModelKey = (request.args.get('modelKey') or '').strip()
+        try:
+            page = max(1, int(request.args.get('page') or 1))
+        except (TypeError, ValueError):
+            page = 1
+
+    if selectedModelKey and not getProductModel(selectedModelKey):
+        warningMsg = "You must select a valid Product Model"
+        itemsSearch = []
+    else:
+        allItems = searchProducts(selectedModelKey, searchQuery)
+        totalCount = len(allItems)
+        totalPages = max(1, (totalCount + SEARCH_PAGE_SIZE - 1) // SEARCH_PAGE_SIZE)
+        if page > totalPages:
+            page = totalPages
+        start = (page - 1) * SEARCH_PAGE_SIZE
+        itemsSearch = allItems[start:start + SEARCH_PAGE_SIZE]
+        if config.debug:
+            logger.info(f"Products search page={page}/{totalPages} count={totalCount}")
 
     return render_template(
         'search.html',
@@ -279,10 +338,15 @@ def search():
         items_search=itemsSearch,
         search_query=searchQuery,
         selected_model_key=selectedModelKey,
-        model_choices=modelChoices,
+        model_choices_grouped=modelChoicesGrouped,
         warning_message=warningMsg,
         cleanup_summary=cleanupSummary,
-        userinfo=userinfo
+        can_cleanup=canCleanup,
+        userinfo=userinfo,
+        page=page,
+        total_count=totalCount,
+        total_pages=totalPages,
+        page_size=SEARCH_PAGE_SIZE,
     )
 
 
@@ -296,13 +360,8 @@ def productDetail(partNumber):
         flash('Product not found.', 'warning')
         return redirect(url_for('product.search'))
 
-    canEdit = False
-    userEmail = (userinfo.get("email") or "").strip().lower()
-    productOwner = (product.get("registeredBy") or "").strip().lower()
-    if userEmail and productOwner and userEmail == productOwner:
-        canEdit = True
-
     modelKey, modelConfig = getProductModelByName(product.get("modelName"))
+    canEdit = canEditProduct(userinfo, product, modelKey=modelKey)
     dynamicFieldKeys = getModelDynamicFields(modelKey) if modelConfig else []
     dynamicFieldMetadata = buildDynamicFieldMetadata(dynamicFieldKeys)
     serviceFieldMetadata = buildServiceFieldMetadata(modelConfig.get("serviceFields", []) if modelConfig else [])
@@ -311,12 +370,16 @@ def productDetail(partNumber):
     additionalLifecycleFieldKeys = [field["key"] for field in additionalLifecycleFields]
     showLifecycleCarbonFootprint = not isMissingValue(product.get("lifecycleCarbonFootprint"))
     instanceId = getProductInstanceId(product, modelKey)
+    idFieldLabel = getModelIdFieldLabel(modelKey) if modelKey else "ID"
+    idField = getModelIdField(modelKey) if modelKey else "partNumber"
+    blockchainSync = getBlockchainSyncStatus(idField, instanceId)
 
     return render_template(
         'product_detail.html',
-        title=f'Product #{instanceId}',
+        title=f'{idFieldLabel} {instanceId}',
         product=product,
         instanceId=instanceId,
+        idFieldLabel=idFieldLabel,
         userinfo=userinfo,
         canEdit=canEdit,
         fixedFieldLabels=FIXED_FIELD_LABELS,
@@ -330,6 +393,7 @@ def productDetail(partNumber):
         showCurrentLocation="currentLocation" in lifecycleDefaults or not isMissingValue(product.get("currentLocation")),
         showNumberOfUses="numberOfUses" in lifecycleDefaults or not isMissingValue(product.get("numberOfUses")),
         showLastMaintenanceDate="lastMaintenanceDate" in lifecycleDefaults or not isMissingValue(product.get("lastMaintenanceDate")),
+        blockchain_sync=blockchainSync,
     )
 
 
@@ -347,16 +411,15 @@ def editProduct(partNumber):
         flash('Product not found.', 'warning')
         return redirect(url_for('product.search'))
 
-    userEmail = (userinfo.get("email") or "").strip().lower()
-    productOwner = (product.get("registeredBy") or "").strip().lower()
-    if not userEmail or not productOwner or userEmail != productOwner:
-        flash('You can only edit products you registered.', 'danger')
+    modelKey, modelConfig = getProductModelByName(product.get("modelName"))
+    if not canEditProduct(userinfo, product, modelKey=modelKey):
+        flash('You do not have permission to edit this product.', 'danger')
         return redirect(url_for('product.productDetail', partNumber=partNumber))
 
-    modelKey, modelConfig = getProductModelByName(product.get("modelName"))
     lifecycleDefaults = getLifecycleDefaults(modelKey) if modelConfig else {}
     additionalLifecycleFields = buildAdditionalLifecycleFieldMetadata(lifecycleDefaults)
     instanceId = getProductInstanceId(product, modelKey)
+    idFieldLabel = getModelIdFieldLabel(modelKey) if modelKey else "ID"
 
     showStatus = "status" in lifecycleDefaults
     showCondition = "condition" in lifecycleDefaults
@@ -371,7 +434,11 @@ def editProduct(partNumber):
     # Truck uses operationalStatus instead of classic status
     showOperationalStatus = "operationalStatus" in (modelConfig.get("dynamicFields", []) if modelConfig else [])
 
-    form = forms.EditProductForm()
+    form = forms.EditProductForm(
+        modelKey=modelKey,
+        currentStatus=product.get("status"),
+        currentCondition=product.get("condition"),
+    )
 
     if form.validate_on_submit():
         if showNumberOfUses and isMissingValue(form.numberOfUses.data):
@@ -398,7 +465,10 @@ def editProduct(partNumber):
             try:
                 response = httpSession.patch(orionURL, json=updatePayload, headers=headers, timeout=10)
                 if response.status_code in [204, 207]:
-                    flash('Product updated successfully.', 'success')
+                    flash(
+                        'Product updated in Orion-LD. Blockchain storage will refresh asynchronously.',
+                        'success',
+                    )
                     return redirect(url_for('product.productDetail', partNumber=instanceId))
                 else:
                     flash(f'Error updating product: {response.status_code} - {response.text}', 'danger')
@@ -441,10 +511,11 @@ def editProduct(partNumber):
 
     return render_template(
         'edit_product.html',
-        title=f'Edit Product #{instanceId}',
+        title=f'Edit {idFieldLabel} {instanceId}',
         form=form,
         product=product,
         instanceId=instanceId,
+        idFieldLabel=idFieldLabel,
         userinfo=userinfo,
         fixedFieldLabels=FIXED_FIELD_LABELS,
         additionalLifecycleFields=additionalLifecycleFields,
@@ -562,6 +633,8 @@ def normalizeOrionProduct(entity):
 
     modelKey, _ = getProductModelByName(normalized.get("modelName"))
     normalized["instanceId"] = getProductInstanceId(normalized, modelKey)
+    normalized["idFieldLabel"] = getModelIdFieldLabel(modelKey) if modelKey else "ID"
+    normalized["pilot"] = getModelPilot(modelKey) if modelKey else ""
 
     return normalized
 

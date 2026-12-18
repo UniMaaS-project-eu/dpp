@@ -1,7 +1,7 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, IntegerField, FloatField, SelectField, SubmitField, DateField, BooleanField
 from wtforms.validators import DataRequired, NumberRange, Optional, Length, Regexp
-from product_models import getModelChoices
+from product_models import getModelChoices, getStatusChoices, getConditionChoices
 
 
 class SelectModelForm(FlaskForm):
@@ -13,9 +13,12 @@ class SelectModelForm(FlaskForm):
     )
     submit = SubmitField('Continue')
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, allowedModelKeys=None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.modelKey.choices = [("", "-- Select a model --")] + getModelChoices()
+        # Flat choices only — WTForms 3.2 rejects nested optgroup choices.
+        self.modelKey.choices = [("", "-- Select a model --")] + getModelChoices(
+            allowedModelKeys=allowedModelKeys
+        )
 
 
 class RegisterProductForm(FlaskForm):
@@ -175,29 +178,7 @@ class EditProductForm(FlaskForm):
 
     status = SelectField(
         "Status",
-        choices=[
-            # ADIENT (+ shared)
-            ("manufactured", "Manufactured"),
-            ("in-use", "In Use"),
-            ("maintenance", "Maintenance"),
-            ("repaired", "Repaired"),
-            ("retired", "Retired"),
-            ("recycled", "Recycled"),
-            # ANV / AEGEAN / CATONE
-            ("designed", "Designed"),
-            ("installed", "Installed"),
-            ("in_use", "In Use"),
-            ("in_repair", "In Repair"),
-            ("in_storage", "In Storage"),
-            ("lost", "Lost"),
-            ("stored", "Stored"),
-            ("loading", "Loading"),
-            ("in-transit", "In Transit"),
-            ("unloading", "Unloading"),
-            ("delivered", "Delivered"),
-            ("available", "Available"),
-            ("assigned", "Assigned"),
-        ],
+        choices=[],
         validators=[Optional()]
     )
     numberOfUses = IntegerField(
@@ -209,19 +190,14 @@ class EditProductForm(FlaskForm):
     )
     condition = SelectField(
         "Condition",
-        choices=[
-            # ADIENT (+ shared)
-            ("new", "New"),
-            ("good", "Good"),
-            ("worn", "Worn"),
-            ("damaged", "Damaged"),
-            ("repaired", "Repaired"),
-            # Extra for other pilots
-            ("fair", "Fair"),
-            ("poor", "Poor"),
-        ],
+        choices=[],
         validators=[Optional()]
     )
+
+    def __init__(self, *args, modelKey=None, currentStatus=None, currentCondition=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.status.choices = getStatusChoices(modelKey, currentValue=currentStatus)
+        self.condition.choices = getConditionChoices(modelKey, currentValue=currentCondition)
     currentLocation = StringField(
         "Current Location",
         validators=[Optional(), Length(max=120)]

@@ -5,31 +5,37 @@
         <div class="d-flex align-items-center mb-3">
             <img src="{{ url_for('static', filename='img/search_symbol.png') }}" alt="Search icon" class="search-panel-icon">
             <div>
-                <h4 class="mb-1">Search products</h4>
-                <p class="text-muted mb-0">Filter products by Product Model and optionally refine with free text.</p>
+                <h4 class="mb-1">{{ _('search.title') }}</h4>
+                <p class="text-muted mb-0">{{ _('search.subtitle') }}</p>
             </div>
         </div>
 
         <form role="search" action="{{ url_for('product.search') }}" method="POST">
             <div class="form-row align-items-end">
                 <div class="form-group col-md-4">
-                    <label class="form-control-label" for="modelKey">Product Model</label>
+                    <label class="form-control-label" for="modelKey">{{ _('search.model') }}</label>
                     <select class="form-control" id="modelKey" name="modelKey">
-                        <option value="">All models</option>
-                        {% for key, label in model_choices %}
+                        <option value="">{{ _('search.all_models') }}</option>
+                        {% for pilot, choices in model_choices_grouped %}
+                        <optgroup label="{{ pilot }}">
+                            {% for key, label in choices %}
                             <option value="{{ key }}" {% if selected_model_key == key %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </optgroup>
                         {% endfor %}
                     </select>
                 </div>
 
-                <div class="form-group col-md-5">
-                    <label class="form-control-label" for="search">Text filter</label>
-                    <input class="form-control" id="search" name="search" type="search" value="{{ search_query }}" placeholder="ID, plate, batch, location, status..." aria-label="Search">
+                <div class="form-group {% if can_cleanup %}col-md-5{% else %}col-md-6{% endif %}">
+                    <label class="form-control-label" for="search">{{ _('search.text') }}</label>
+                    <input class="form-control" id="search" name="search" type="search" value="{{ search_query }}" placeholder="{{ _('search.placeholder') }}" aria-label="Search">
                 </div>
 
-                <div class="form-group col-md-3 d-flex">
-                    <button class="btn btn-unimaas flex-fill mr-2" name="action" value="search" type="submit">Search</button>
-                    <button class="btn btn-outline-danger flex-fill" name="action" value="cleanup" type="submit">Clean legacy</button>
+                <div class="form-group {% if can_cleanup %}col-md-3{% else %}col-md-2{% endif %} d-flex">
+                    <button class="btn btn-unimaas flex-fill {% if can_cleanup %}mr-2{% endif %}" name="action" value="search" type="submit">{{ _('search.button') }}</button>
+                    {% if can_cleanup %}
+                    <button class="btn btn-outline-danger flex-fill" name="action" value="cleanup" type="submit" title="Admin only: delete legacy Asset / invalid Product entities">{{ _('search.cleanup') }}</button>
+                    {% endif %}
                 </div>
             </div>
         </form>
@@ -50,8 +56,8 @@
     {% endif %}
 
     {% if items_search is not none %}
-    <div class="results-header mt-4 mb-3 d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">{{ items_search|length }} products found</h5>
+    <div class="results-header mt-4 mb-3 d-flex justify-content-between align-items-center flex-wrap">
+        <h5 class="mb-0">{{ _('search.found', count=total_count) }}</h5>
         {% if selected_model_key %}
             <span class="badge badge-pill badge-secondary">Filtered by selected model</span>
         {% endif %}
@@ -63,8 +69,14 @@
             <div class="product-result-card">
                 <div class="d-flex justify-content-between align-items-start flex-wrap mb-2">
                     <div>
-                        <h5 class="mb-1">{{ item.modelName }} · #{{ item.instanceId }}</h5>
-                        <p class="mb-0 text-muted">{{ item.description }}</p>
+                        <h5 class="mb-1">
+                            {{ item.modelName }}
+                            · {{ item.idFieldLabel }}: {{ item.instanceId }}
+                        </h5>
+                        <p class="mb-0 text-muted">
+                            {% if item.pilot %}<span class="badge badge-light mr-1">{{ item.pilot }}</span>{% endif %}
+                            {{ item.description }}
+                        </p>
                     </div>
                     <div class="d-flex align-items-center">
                         {% if item.status %}
@@ -89,6 +101,9 @@
                     {% if item.batchNumber %}
                     <div class="col-md-4 mb-2"><strong>Batch:</strong> {{ item.batchNumber }}</div>
                     {% endif %}
+                    {% if item.partNumber and not item.plateNumber and not item.batchNumber %}
+                    <div class="col-md-4 mb-2"><strong>Part number:</strong> {{ item.partNumber }}</div>
+                    {% endif %}
                     {% if item.currentLocation not in [None, ""] %}
                     <div class="col-md-4 mb-2"><strong>Current location:</strong> {{ item.currentLocation }}</div>
                     {% endif %}
@@ -107,10 +122,26 @@
                 </div>
             </div>
             {% endfor %}
+
+            {% if total_pages > 1 %}
+            <nav class="search-pagination mt-4" aria-label="Search pagination">
+                <ul class="pagination justify-content-center flex-wrap">
+                    <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+                        <a class="page-link" href="{{ url_for('product.search', search=search_query, modelKey=selected_model_key, page=page-1) if page > 1 else '#' }}">{{ _('search.prev') }}</a>
+                    </li>
+                    <li class="page-item disabled">
+                        <span class="page-link">{{ _('search.page', page=page, pages=total_pages) }}</span>
+                    </li>
+                    <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+                        <a class="page-link" href="{{ url_for('product.search', search=search_query, modelKey=selected_model_key, page=page+1) if page < total_pages else '#' }}">{{ _('search.next') }}</a>
+                    </li>
+                </ul>
+            </nav>
+            {% endif %}
         {% else %}
             <div class="empty-results">
-                <h5 class="mb-2">No products found</h5>
-                <p class="text-muted mb-0">Try another model or remove part of the text filter.</p>
+                <h5 class="mb-2">{{ _('search.empty_title') }}</h5>
+                <p class="text-muted mb-0">{{ _('search.empty_body') }}</p>
             </div>
         {% endif %}
     </div>

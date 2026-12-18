@@ -1,9 +1,32 @@
 {% extends "layout.html" %}
 {% block content %}
-<div class="image-section d-block position-relative">
-  <img src="{{ url_for('static', filename='img/home.jpg') }}" alt="Main image" class="img-fluid">
-  <div class="overlay">
-    <h3 class="overlay-text" style="font-style: italic; color:white">Welcome to UniMaaS Digital Product Passport!</h3>
+<div class="home-hero">
+  <div class="home-hero-media">
+    <img src="{{ url_for('static', filename='img/home.jpg') }}" alt="UniMaaS Digital Product Passport" class="img-fluid">
+  </div>
+  <div class="home-hero-copy">
+    <p class="home-brand">UniMaaS DPP</p>
+    <h1 class="home-title">{{ _('home.welcome') }}</h1>
+    <p class="home-subtitle">{{ _('home.subtitle') }}</p>
+    <div class="home-cta-group">
+      {% if userinfo %}
+        {% if canRegisterProduct(userinfo) %}
+        <a class="btn btn-unimaas btn-lg" href="{{ url_for('product.registerProduct') }}">
+          <i class="fas fa-plus-circle"></i> {{ _('home.cta_register') }}
+        </a>
+        {% endif %}
+        <a class="btn btn-outline-unimaas btn-lg" href="{{ url_for('product.search') }}">
+          <i class="fas fa-search"></i> {{ _('home.cta_search') }}
+        </a>
+      {% else %}
+        <a class="btn btn-unimaas btn-lg" href="{{ url_for('auth.login') }}">
+          <i class="fas fa-sign-in-alt"></i> {{ _('home.cta_login') }}
+        </a>
+        <a class="btn btn-outline-unimaas btn-lg" href="{{ url_for('product.search') }}">
+          <i class="fas fa-search"></i> {{ _('home.cta_search') }}
+        </a>
+      {% endif %}
+    </div>
   </div>
 </div>
 {% endblock content %}

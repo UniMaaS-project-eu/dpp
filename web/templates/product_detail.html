@@ -5,7 +5,7 @@
 
         <div class="d-flex justify-content-between align-items-start flex-wrap mb-3">
             <div>
-                <h4 class="mb-1">{{ product.modelName }} · #{{ instanceId }}</h4>
+                <h4 class="mb-1">{{ product.modelName }} · {{ idFieldLabel }}: {{ instanceId }}</h4>
                 <p class="text-muted mb-0">{{ product.description }}</p>
             </div>
             {% if showStatus and product.status %}
@@ -13,6 +13,25 @@
             {% elif product.operationalStatus %}
             <span class="badge badge-pill badge-info" style="font-size: 0.95rem;">{{ product.operationalStatus }}</span>
             {% endif %}
+        </div>
+
+        <div class="sync-status-panel mb-4">
+            <h5 class="mb-2 section-title"><i class="fas fa-database"></i> {{ _('detail.sync_title') }}</h5>
+            <div class="d-flex flex-wrap align-items-center">
+                <span class="badge badge-success sync-badge mr-2 mb-1">{{ _('sync.orion') }}</span>
+                {% if blockchain_sync.state == 'synced' %}
+                <span class="badge badge-primary sync-badge mr-2 mb-1" title="{{ blockchain_sync.detail }}">{{ _('sync.synced') }}</span>
+                {% elif blockchain_sync.state == 'pending' %}
+                <span class="badge badge-warning sync-badge mr-2 mb-1" title="{{ blockchain_sync.detail }}">{{ _('sync.pending') }}</span>
+                {% elif blockchain_sync.state == 'error' %}
+                <span class="badge badge-danger sync-badge mr-2 mb-1" title="{{ blockchain_sync.detail }}">{{ _('sync.error') }}</span>
+                {% else %}
+                <span class="badge badge-secondary sync-badge mr-2 mb-1" title="{{ blockchain_sync.detail }}">{{ _('sync.unavailable') }}</span>
+                {% endif %}
+                <a class="btn btn-sm btn-outline-secondary mb-1" href="{{ url_for('product.productDetail', partNumber=instanceId) }}">
+                    <i class="fas fa-sync-alt"></i>
+                </a>
+            </div>
         </div>
 
         <!-- Fixed Model Properties -->
@@ -141,13 +160,13 @@
         </div>
 
         <!-- Action buttons -->
-        <div class="d-flex justify-content-between mt-4">
-            <a href="{{ url_for('product.search') }}" class="btn btn-outline-secondary">
-                <i class="fas fa-arrow-left"></i> Back to search
+        <div class="d-flex justify-content-between mt-4 flex-wrap">
+            <a href="{{ url_for('product.search') }}" class="btn btn-outline-secondary mb-2">
+                <i class="fas fa-arrow-left"></i> {{ _('detail.back') }}
             </a>
             {% if canEdit %}
-            <a href="{{ url_for('product.editProduct', partNumber=instanceId) }}" class="btn btn-unimaas">
-                <i class="fas fa-edit"></i> Edit Product
+            <a href="{{ url_for('product.editProduct', partNumber=instanceId) }}" class="btn btn-unimaas mb-2">
+                <i class="fas fa-edit"></i> {{ _('detail.edit') }}
             </a>
             {% endif %}
         </div>

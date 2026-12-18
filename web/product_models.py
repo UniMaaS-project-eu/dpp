@@ -3,6 +3,7 @@
 
 PRODUCT_MODELS = {
     "magnum_optimum": {
+        "pilot": "ADIENT",
         "modelName": "Magnum optimum",
         "description": "Plastic returnable and foldable container",
         "usePurpose": "Transport raw materials and finished goods between manufacturing plants",
@@ -23,6 +24,7 @@ PRODUCT_MODELS = {
         },
     },
     "europallet": {
+        "pilot": "ADIENT",
         "modelName": "Europallet",
         "description": "Wooden pallet with 1.2x1.08 metres",
         "usePurpose": "Transport raw materials and finished goods between manufacturing plants",
@@ -43,6 +45,7 @@ PRODUCT_MODELS = {
         },
     },
     "b_container": {
+        "pilot": "ADIENT",
         "modelName": "B-container",
         "description": "Metal returnable and foldable container",
         "usePurpose": "Transport raw materials and finished goods between manufacturing plants",
@@ -63,6 +66,7 @@ PRODUCT_MODELS = {
         },
     },
     "catone_truck": {
+        "pilot": "CATONE",
         "modelName": "Truck",
         "description": "Logistics truck for pallet transport and delivery operations",
         "usePurpose": "Transport goods between warehouses, docks and destinations",
@@ -99,6 +103,7 @@ PRODUCT_MODELS = {
         ],
     },
     "catone_frozen_goods": {
+        "pilot": "CATONE",
         "modelName": "Frozen Goods",
         "description": "Perishable goods batch managed in cold-chain logistics",
         "usePurpose": "Track storage and delivery of refrigerated or frozen products",
@@ -133,6 +138,7 @@ PRODUCT_MODELS = {
         ],
     },
     "aegean_commercial_passenger_aircraft_single_aisle": {
+        "pilot": "AEGEAN",
         "modelName": "Commercial Passenger Aircraft - single aisle",
         "description": "Commercial aircraft for short/medium haul",
         "usePurpose": "Passenger air transport",
@@ -185,6 +191,7 @@ PRODUCT_MODELS = {
         # Maintenance clocks (flight hours / cycles) intentionally deferred — future sprint
     },
     "anv_precast_technical_stairs": {
+        "pilot": "ANV",
         "modelName": "Precast Technical Stairs",
         "description": "Precast vertical communication element",
         "usePurpose": "Reduce construction time",
@@ -216,6 +223,7 @@ PRODUCT_MODELS = {
         },
     },
     "anv_foundation_footing": {
+        "pilot": "ANV",
         "modelName": "Foundation (footing)",
         "description": "Wide-base reinforced concrete foundation component",
         "usePurpose": "Transfers and distributes structural loads to soil",
@@ -251,6 +259,7 @@ PRODUCT_MODELS = {
         },
     },
     "anv_precast_parkour_elements": {
+        "pilot": "ANV",
         "modelName": "Precast Parkour Elements",
         "description": "Durable outdoor training facility for free running, vaulting, climbing and balancing",
         "usePurpose": "Creates customizable playgrounds and training areas",
@@ -459,21 +468,169 @@ LIFECYCLE_FIELD_LABELS = {
     "operationalStatus": "Operational Status",
 }
 
+# Status / condition options scoped by pilot (edit form)
+STATUS_CHOICES_BY_PILOT = {
+    "ADIENT": [
+        ("manufactured", "Manufactured"),
+        ("in-use", "In Use"),
+        ("maintenance", "Maintenance"),
+        ("repaired", "Repaired"),
+        ("retired", "Retired"),
+        ("recycled", "Recycled"),
+    ],
+    "CATONE": [
+        ("stored", "Stored"),
+        ("loading", "Loading"),
+        ("in-transit", "In Transit"),
+        ("unloading", "Unloading"),
+        ("delivered", "Delivered"),
+    ],
+    "AEGEAN": [
+        ("manufactured", "Manufactured"),
+        ("in-use", "In Use"),
+        ("maintenance", "Maintenance"),
+        ("repaired", "Repaired"),
+        ("retired", "Retired"),
+    ],
+    "ANV": [
+        ("manufactured", "Manufactured"),
+        ("designed", "Designed"),
+        ("installed", "Installed"),
+        ("in_use", "In Use"),
+        ("in_repair", "In Repair"),
+        ("in_storage", "In Storage"),
+        ("lost", "Lost"),
+        ("recycled", "Recycled"),
+    ],
+}
+
+CONDITION_CHOICES_BY_PILOT = {
+    "ADIENT": [
+        ("new", "New"),
+        ("good", "Good"),
+        ("worn", "Worn"),
+        ("damaged", "Damaged"),
+        ("repaired", "Repaired"),
+    ],
+    "CATONE": [
+        ("new", "New"),
+        ("good", "Good"),
+        ("fair", "Fair"),
+        ("poor", "Poor"),
+        ("damaged", "Damaged"),
+    ],
+    "AEGEAN": [
+        ("new", "New"),
+        ("good", "Good"),
+        ("fair", "Fair"),
+        ("poor", "Poor"),
+        ("damaged", "Damaged"),
+        ("repaired", "Repaired"),
+    ],
+    "ANV": [
+        ("new", "New"),
+        ("good", "Good"),
+        ("fair", "Fair"),
+        ("poor", "Poor"),
+        ("damaged", "Damaged"),
+        ("repaired", "Repaired"),
+    ],
+}
+
 
 def getProductModel(modelKey):
     """Return the product model dict for a given key, or None."""
     return PRODUCT_MODELS.get(modelKey)
 
 
-def getModelChoices():
-    """Return a list of (key, label) tuples for the model selector."""
-    return [(key, model["modelName"]) for key, model in PRODUCT_MODELS.items()]
+PILOT_ORDER = ("ADIENT", "CATONE", "AEGEAN", "ANV")
+
+PILOT_ROLE_BY_NAME = {
+    "ADIENT": "adient",
+    "CATONE": "catone",
+    "AEGEAN": "aegean",
+    "ANV": "anv",
+}
+
+ID_FIELD_LABELS = {
+    "partNumber": "Part number",
+    "plateNumber": "Plate",
+    "batchNumber": "Batch",
+}
+
+
+def getModelPilot(modelKey):
+    """Return pilot name for a model key (e.g. ADIENT)."""
+    model = getProductModel(modelKey) or {}
+    return model.get("pilot", "")
+
+
+def getModelPilotRole(modelKey):
+    """Return Keycloak realm role name for the model's pilot."""
+    return PILOT_ROLE_BY_NAME.get(getModelPilot(modelKey), "")
+
+
+def getModelChoices(allowedModelKeys=None):
+    """Flat (key, label) choices for WTForms SelectField (ordered by pilot).
+
+    WTForms 3.2 does not validate nested optgroup choices, so the register
+    form must use a flat list. Labels include the pilot for readability.
+    """
+    choices = []
+    for pilot, items in getGroupedModelChoices(allowedModelKeys=allowedModelKeys):
+        for key, label in items:
+            choices.append((key, f"{pilot} — {label}"))
+    return choices
+
+
+def getGroupedModelChoices(allowedModelKeys=None):
+    """Return grouped choices for manual HTML optgroups: [(pilot, [(key, label), ...]), ...]."""
+    grouped = {pilot: [] for pilot in PILOT_ORDER}
+    for key, model in PRODUCT_MODELS.items():
+        if allowedModelKeys is not None and key not in allowedModelKeys:
+            continue
+        pilot = model.get("pilot") or "Other"
+        grouped.setdefault(pilot, []).append((key, model["modelName"]))
+
+    choices = []
+    for pilot in PILOT_ORDER:
+        if grouped.get(pilot):
+            choices.append((pilot, grouped[pilot]))
+    for pilot, items in grouped.items():
+        if pilot not in PILOT_ORDER and items:
+            choices.append((pilot, items))
+    return choices
 
 
 def getModelIdField(modelKey):
     """Return the instance identifier field name for a model key."""
     model = getProductModel(modelKey) or {}
     return model.get("idField", "partNumber")
+
+
+def _choicesWithCurrent(choices, currentValue):
+    """Keep an existing value selectable even if outside the pilot enum."""
+    result = list(choices)
+    if currentValue and currentValue not in {value for value, _ in result}:
+        result.append((currentValue, currentValue))
+    return result
+
+
+def getStatusChoices(modelKey, currentValue=None):
+    pilot = getModelPilot(modelKey) or "ADIENT"
+    choices = STATUS_CHOICES_BY_PILOT.get(pilot) or STATUS_CHOICES_BY_PILOT["ADIENT"]
+    return _choicesWithCurrent(choices, currentValue)
+
+
+def getConditionChoices(modelKey, currentValue=None):
+    pilot = getModelPilot(modelKey) or "ADIENT"
+    choices = CONDITION_CHOICES_BY_PILOT.get(pilot) or CONDITION_CHOICES_BY_PILOT["ADIENT"]
+    return _choicesWithCurrent(choices, currentValue)
+
+
+def getModelIdFieldLabel(modelKey):
+    """Human label for the model identifier field."""
+    return ID_FIELD_LABELS.get(getModelIdField(modelKey), "ID")
 
 
 def getModelDynamicFields(modelKey):

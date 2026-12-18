@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ get_locale() }}">
 <head>
     <!-- Required meta tags -->
     <meta charset="utf-8">
@@ -45,20 +45,20 @@
               </button>
               <div class="collapse navbar-collapse" id="navbarToggle">
                 <div class="navbar-nav">
-                  <a class="nav-item nav-link" href="{{ url_for('general.home') }}">Home</a>
-                  <a class="nav-item nav-link" href="{{ url_for('general.about') }}">About</a>
+                  <a class="nav-item nav-link" href="{{ url_for('general.home') }}">{{ _('nav.home') }}</a>
+                  <a class="nav-item nav-link" href="{{ url_for('general.about') }}">{{ _('nav.about') }}</a>
                   {% if userinfo %}
                   <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                      What can you do?
+                      {{ _('nav.actions') }}
                     </a>
                     <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-                      {% if userinfo.get("roles") and canRegisterProduct(userinfo, ['testRole1', 'admin']) %}
+                      {% if canRegisterProduct(userinfo) %}
                       <a class="dropdown-item" href="{{ url_for('product.registerProduct') }}">
-                        Register a product
+                        {{ _('nav.register') }}
                       </a>
                       {% endif %}
-                      <a class="dropdown-item" href="{{ url_for('product.search') }}">Query products</a>
+                      <a class="dropdown-item" href="{{ url_for('product.search') }}">{{ _('nav.search') }}</a>
                     </div>
                   </li>
                   {% endif %}
@@ -67,12 +67,12 @@
                 <div class="navbar-nav ml-auto">
                   {% if userinfo %}
                       <span class="nav-item nav-link">
-                          Hello, {{ userinfo.get("preferred_username", "Guest") }}!
+                          {{ _('nav.hello', name=userinfo.get("preferred_username", "Guest")) }}
                       </span>
-                      <a class="nav-item nav-link" href="{{ url_for('auth.logout') }}">Log out</a>
+                      <a class="nav-item nav-link" href="{{ url_for('auth.logout') }}">{{ _('nav.logout') }}</a>
                   {% else %}
-                      <a class="nav-item nav-link" href="{{ url_for('auth.login') }}">Log in</a>
-                      <a class="nav-item nav-link" href="{{ url_for('auth.register') }}">Create account</a>
+                      <a class="nav-item nav-link" href="{{ url_for('auth.login') }}">{{ _('nav.login') }}</a>
+                      <a class="nav-item nav-link" href="{{ url_for('auth.register') }}">{{ _('nav.register_account') }}</a>
                   {% endif %}
                 </div>
               </div>
@@ -98,7 +98,7 @@
         </main>
 
         <footer class="container-fluid text-center p-2 mt-4">
-          <span>Developed by </span>
+          <span>{{ _('footer.developed') }} </span>
           <a href="https://odins.es/en/" class="footer-link">
             <img src="{{ url_for('static', filename='img/odinsLogo.png') }}" alt="ODINS Logo" style="height: 18px; margin-right: 5px;">
             ODINS

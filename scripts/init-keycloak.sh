@@ -524,6 +524,9 @@ maybe_create_demo_user() {
   email="$(prompt_value "Demo user email" "${username}@localhost")"
   password="$(prompt_non_empty_secret "Demo user password: ")"
 
+  # Admin access tokens are short-lived; prompts above often outlive them.
+  obtain_admin_token
+
   encoded_username="$(url_encode "$username")"
   kc_call GET "/admin/realms/${TARGET_REALM}/users?username=${encoded_username}"
   expect_status "Searching user ${username}" 200
@@ -609,6 +612,73 @@ PY
   expect_status "Updating password for ${username}" 204
 
   log "Password for '${username}' updated."
+
+  if prompt_yes_no "Assign full DPP admin access (admin + all pilot roles) to '${username}'?" "y"; then
+    assign_roles_to_user "$user_id" admin dpp_admin adient catone aegean anv
+  fi
+}
+
+ensure_dpp_roles() {
+  # Realm roles used by the DPP UI for pilot-scoped registration/edit.
+  # admin / dpp_admin: full access + legacy cleanup
+  # adient / catone / aegean / anv: register/edit models of that pilot
+  local roles=(admin dpp_admin adient catone aegean anv)
+  local role
+
+  log "Ensuring DPP realm roles exist: ${roles[*]}"
+
+  for role in "${roles[@]}"; do
+    kc_call GET "/admin/realms/${TARGET_REALM}/roles/${role}"
+    if [[ "$KC_STATUS" == "200" ]]; then
+      log "Role '${role}' already exists."
+      continue
+    fi
+
+    local role_payload
+    role_payload="$(python3 - <<'PY' "$role"
+import json
+import sys
+print(json.dumps({"name": sys.argv[1], "description": f"UniMaaS DPP role: {sys.argv[1]}"}, separators=(",", ":")))
+PY
+)"
+    kc_call POST "/admin/realms/${TARGET_REALM}/roles" "$role_payload"
+    expect_status "Creating realm role ${role}" 201
+    log "Role '${role}' created."
+  done
+}
+
+assign_roles_to_user() {
+  local user_id="$1"
+  shift
+  local roles=("$@")
+  local role role_repr representations="[]"
+
+  [[ -n "$user_id" ]] || return 0
+
+  for role in "${roles[@]}"; do
+    kc_call GET "/admin/realms/${TARGET_REALM}/roles/${role}"
+    if [[ "$KC_STATUS" != "200" ]]; then
+      warn "Skipping assignment of missing role '${role}'"
+      continue
+    fi
+    representations="$(python3 - <<'PY' "$representations" "$KC_BODY"
+import json
+import sys
+existing = json.loads(sys.argv[1])
+role = json.loads(sys.argv[2])
+existing.append({"id": role.get("id"), "name": role.get("name")})
+print(json.dumps(existing, separators=(",", ":")))
+PY
+)"
+  done
+
+  if [[ "$representations" == "[]" ]]; then
+    return 0
+  fi
+
+  kc_call POST "/admin/realms/${TARGET_REALM}/users/${user_id}/role-mappings/realm" "$representations"
+  expect_status "Assigning realm roles to user" 204
+  log "Assigned roles to user ${user_id}: ${roles[*]}"
 }
 
 persist_project_config() {
@@ -673,6 +743,7 @@ main() {
   obtain_admin_token
   ensure_realm
   ensure_client
+  ensure_dpp_roles
   maybe_create_demo_user
   persist_project_config
   maybe_restart_web_service
